@@ -1,4 +1,4 @@
-export type IndicatorId = "sma" | "ema" | "rsi";
+export type IndicatorId = "sma" | "ema" | "rsi" | "macd" | "atr" | "bollinger" | "volumeSma";
 
 export interface IndicatorParameters {
   period: number;
