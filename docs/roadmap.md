@@ -13,7 +13,7 @@ LEO v2 verwendet ausschließlich reguläre Versionsnummern im Format **v2.Phase.
 - Beim Wechsel in eine neue Phase wird die dritte Zahl auf 1 zurückgesetzt.
 - Keine Alpha-, Beta- oder RC-Zusätze.
 
-Aktuelle Version: **v2.2.2** (Phase 2 – Indikator-Engine).
+Aktuelle Version: **v2.2.3** (Phase 2 – Indikator-Engine).
 
 ## Gesamtstatus
 
@@ -79,4 +79,4 @@ Dann wird dieser Plan als gemeinsame Fortschrittsreferenz verwendet und nach abg
 | 30.12.2026 | Strategie-Grundtypen, Indikator-Typen, Registry, SMA/EMA/RSI-Berechnungen und erste Unit-Tests hinzugefügt. |
 | 30.12.2026 | Interaktives Indikator-Labor mit Demo-Kursdaten, Indikator-/Periodenwahl und Close/HLCC4-Quelle ergänzt. |
 | 30.12.2026 | Versionsschema v2.Phase.Entwicklungsstand festgelegt; aktuelle Version auf v2.2.1 umgestellt. |
-| 30.12.2026 | MACD, ATR, Bollinger Bands und Volumen-SMA samt Testfällen in Core und Indikator-Labor ergänzt; Version auf v2.2.2 erhöht. |
+| 30.12.2026 | MACD, ATR, Bollinger Bands und Volumen-SMA samt Testfällen in Core und Indikator-Labor ergänzt; Version auf v2.2.3 erhöht. |
