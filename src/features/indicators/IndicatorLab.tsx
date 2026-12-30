@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react";
 import { indicatorRegistry } from "../../core/indicators/registry";
-import type { IndicatorId } from "../../core/indicators/types";
+import type { IndicatorId, IndicatorParameters } from "../../core/indicators/types";
 
-type PriceSource = "close" | "hlcc4" | "volume";
+type PriceSource = "close" | "hlcc4";
 
-const demoCandles = Array.from({ length: 60 }, (_, index) => {
-  const close = 100 + index * 0.72 + Math.sin(index * 0.58) * 4 + Math.cos(index * 0.19) * 2;
+const demoCandles = Array.from({ length: 100 }, (_, index) => {
+  const close = 100 + index * 0.42 + Math.sin(index * 0.58) * 4 + Math.cos(index * 0.19) * 2;
   const open = close - Math.sin(index * 0.83) * 1.8;
   const high = Math.max(open, close) + 1.1 + (index % 3) * 0.25;
   const low = Math.min(open, close) - 0.9 - (index % 4) * 0.2;
@@ -17,7 +17,7 @@ const indicatorLabels: Record<IndicatorId, string> = {
   sma: "SMA · Simple Moving Average",
   ema: "EMA · Exponential Moving Average",
   rsi: "RSI · Relative Strength Index",
-  macd: "MACD · 12 / 26 / 9",
+  macd: "MACD · Moving Average Convergence Divergence",
   atr: "ATR · Average True Range",
   bollinger: "Bollinger Bands",
   volumeSma: "Volumen-SMA"
@@ -25,22 +25,27 @@ const indicatorLabels: Record<IndicatorId, string> = {
 
 export function IndicatorLab() {
   const [indicator, setIndicator] = useState<IndicatorId>("rsi");
-  const [period, setPeriod] = useState(14);
+  const [parameters, setParameters] = useState<IndicatorParameters>({ period: 14, fastPeriod: 12, slowPeriod: 26, signalPeriod: 9, standardDeviations: 2 });
   const [source, setSource] = useState<PriceSource>("close");
 
-  const definition = indicatorRegistry.get(indicator);
-  const effectiveSource: PriceSource = indicator === "atr" ? "close" : indicator === "volumeSma" ? "volume" : source;
+  const definition = indicatorRegistry.get(indicator)!;
+  const effectiveSource: PriceSource = indicator === "atr" || indicator === "volumeSma" ? "close" : source;
+  const setNumber = (key: keyof IndicatorParameters, value: string) => {
+    const next = Number(value);
+    if (Number.isFinite(next)) setParameters((current) => ({ ...current, [key]: next }));
+  };
+
   const result = useMemo(() => {
     const values = demoCandles.map((candle) => {
       if (indicator === "volumeSma") return candle.volume;
       return effectiveSource === "hlcc4" ? (candle.high + candle.low + candle.close * 2) / 4 : candle.close;
     });
-    return indicatorRegistry.calculate(indicator, values, period, {
+    return indicatorRegistry.calculate(indicator, values, parameters, {
       highs: demoCandles.map((candle) => candle.high),
       lows: demoCandles.map((candle) => candle.low),
       volumes: demoCandles.map((candle) => candle.volume)
     });
-  }, [indicator, period, effectiveSource]);
+  }, [indicator, parameters, effectiveSource]);
 
   const latest = result.values[result.values.length - 1];
   const seriesEntries = Object.entries(result.series ?? {});
@@ -49,34 +54,41 @@ export function IndicatorLab() {
     return { candle, value: result.values[absoluteIndex], extra: seriesEntries.map(([name, values]) => ({ name, value: values[absoluteIndex] })), index: absoluteIndex + 1 };
   });
 
+  const periodControl = (key: keyof IndicatorParameters, label: string, value: number, min = 1, max = 500, step = 1) => (
+    <label>{label}
+      <input type="number" min={min} max={max} step={step} value={value}
+        onChange={(event) => setNumber(key, event.target.value)} />
+    </label>
+  );
+
   return (
     <section className="panel indicator-lab">
       <p className="eyebrow">LEO V2 · CORE TEST WORKBENCH</p>
       <h2>Indikator-Labor</h2>
-      <p className="muted">Teste die zentral berechneten Indikatoren mit reproduzierbaren Demo-Kerzen. Die Ergebnisse stammen direkt aus der Core-Engine.</p>
+      <p className="muted">Konfiguriere Indikatoren und kontrolliere die Ergebnisse der zentralen Core-Engine mit reproduzierbaren Demo-Kerzen.</p>
       <div className="indicator-controls">
         <label>Indikator
           <select value={indicator} onChange={(event) => {
             const next = event.target.value as IndicatorId;
+            const defaults = indicatorRegistry.get(next)!.defaultParameters;
             setIndicator(next);
-            setPeriod(indicatorRegistry.get(next)?.defaultParameters.period ?? 14);
+            setParameters((current) => ({ ...current, ...defaults }));
           }}>
             {indicatorRegistry.getAll().map((item) => <option key={item.id} value={item.id}>{indicatorLabels[item.id]}</option>)}
           </select>
         </label>
-        <label>{indicator === "macd" ? "Parameter" : "Periode"}
-          <input type="number" min={definition?.minPeriod ?? 1} max={definition?.maxPeriod ?? 500} value={indicator === "macd" ? 26 : period}
-            disabled={indicator === "macd"}
-            onChange={(event) => {
-              const next = Number(event.target.value);
-              if (Number.isFinite(next)) setPeriod(Math.min(definition?.maxPeriod ?? 500, Math.max(definition?.minPeriod ?? 1, Math.floor(next))));
-            }} />
-        </label>
+        {indicator === "macd" ? <>
+          {periodControl("fastPeriod", "Schnelle EMA", parameters.fastPeriod ?? 12, 1)}
+          {periodControl("slowPeriod", "Langsame EMA", parameters.slowPeriod ?? 26, 2)}
+          {periodControl("signalPeriod", "Signal-EMA", parameters.signalPeriod ?? 9, 1)}
+        </> : <>
+          {periodControl("period", indicator === "bollinger" ? "Band-Periode" : "Periode", parameters.period, definition.minPeriod)}
+          {indicator === "bollinger" && periodControl("standardDeviations", "Standardabweichungen", parameters.standardDeviations ?? 2, 0, 5, 0.1)}
+        </>}
         <label>Kursquelle
           <select value={effectiveSource} disabled={indicator === "atr" || indicator === "volumeSma"} onChange={(event) => setSource(event.target.value as PriceSource)}>
             <option value="close">Close</option>
             <option value="hlcc4">HLCC4 · (H+L+C+C)/4</option>
-            {indicator === "volumeSma" && <option value="volume">Volumen</option>}
           </select>
         </label>
       </div>
@@ -85,7 +97,7 @@ export function IndicatorLab() {
         <div><span className="muted">Demo-Kerzen</span><strong>{demoCandles.length}</strong></div>
         <div><span className="muted">Aufwärmphase</span><strong>{result.values.filter((value) => value === null).length} Kerzen</strong></div>
       </div>
-      <p className="muted indicator-description">{definition?.description}</p>
+      <p className="muted indicator-description">{definition.description}</p>
       <div className="table-wrap">
         <table className="indicator-table">
           <thead><tr><th>Kerze</th><th>Close</th><th>{indicator.toUpperCase()}</th>{seriesEntries.map(([name]) => <th key={name}>{name}</th>)}</tr></thead>
@@ -95,7 +107,7 @@ export function IndicatorLab() {
           </tr>)}</tbody>
         </table>
       </div>
-      <p className="indicator-note">Hinweis: Synthetische Testdaten, keine Live-Marktdaten und keine Handelssignale. MACD nutzt die Standardparameter 12/26/9; ATR nutzt High, Low und Close.</p>
+      <p className="indicator-note">Demo-Daten, keine Live-Marktdaten und keine Handelssignale. MACD: schnelle, langsame und Signal-EMA frei einstellbar. Bollinger: Periode und Standardabweichung frei einstellbar. ATR benötigt High, Low und Close.</p>
     </section>
   );
 }
