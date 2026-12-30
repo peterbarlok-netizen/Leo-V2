@@ -44,4 +44,22 @@ describe("advanced indicator calculations", () => {
     expect(() => indicatorRegistry.calculate("atr", [10, 11, 12], 2)).toThrow(TypeError);
     expect(indicatorRegistry.calculate("volumeSma", [10, 20, 30], 2).values).toEqual([null, 15, 25]);
   });
+
+  it("accepts custom MACD periods through the registry", () => {
+    const values = Array.from({ length: 50 }, (_, index) => 100 + Math.sin(index / 3) * 5 + index / 4);
+    const standard = indicatorRegistry.calculate("macd", values);
+    const custom = indicatorRegistry.calculate("macd", values, { period: 10, fastPeriod: 5, slowPeriod: 10, signalPeriod: 3 });
+    expect(custom.values).not.toEqual(standard.values);
+    expect(custom.series?.signal).toHaveLength(values.length);
+    expect(custom.series?.histogram).toHaveLength(values.length);
+    expect(() => indicatorRegistry.calculate("macd", values, { period: 10, fastPeriod: 12, slowPeriod: 10, signalPeriod: 3 })).toThrow(RangeError);
+  });
+
+  it("accepts custom Bollinger deviation multiplier through the registry", () => {
+    const values = [10, 12, 9, 14, 11, 15, 13];
+    const standard = indicatorRegistry.calculate("bollinger", values, { period: 3, standardDeviations: 2 });
+    const narrow = indicatorRegistry.calculate("bollinger", values, { period: 3, standardDeviations: 1 });
+    expect(narrow.series?.upper?.[2]).toBeLessThan(standard.series?.upper?.[2] ?? Infinity);
+    expect(narrow.series?.lower?.[2]).toBeGreaterThan(standard.series?.lower?.[2] ?? -Infinity);
+  });
 });
