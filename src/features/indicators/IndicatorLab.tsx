@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CandlestickSeries, HistogramSeries, LineSeries, createChart, type Time } from "lightweight-charts";
+import { CandlestickSeries, LineSeries, createChart, type Time } from "lightweight-charts";
 import { indicatorRegistry } from "../../core/indicators/registry";
 import type { IndicatorId, IndicatorParameters } from "../../core/indicators/types";
 
