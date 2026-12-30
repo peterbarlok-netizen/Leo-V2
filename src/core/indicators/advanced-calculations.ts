@@ -193,7 +193,7 @@ export function calculateAdx(input: OhlcInput, period = 14): { adx: readonly (nu
     if(i>=period-1 && smTr!==0){pdi[i]=100*smP/smTr;mdi[i]=100*smM/smTr;dx[i]=100*Math.abs(pdi[i]!-mdi[i]!)/(pdi[i]!+mdi[i]! || 1);}
   }
   const adx: (number|null)[]=Array(tr.length).fill(null); const first=2*period-2;
-  if(tr.length>first){let value=dx.slice(period-1,first+1).reduce((s,v)=>s+(v??0),0)/period;adx[first]=value;for(let i=first+1;i<tr.length;i++){value=(value*(period-1)+(dx[i]??0))/period;adx[i]=value;}}
+  if(tr.length>first){let value=dx.slice(period-1,first+1).reduce<number>((sum,v)=>sum+(v??0),0)/period;adx[first]=value;for(let i=first+1;i<tr.length;i++){value=(value*(period-1)+(dx[i]??0))/period;adx[i]=value;}}
   return {adx,plusDi:pdi,minusDi:mdi};
 }
 
