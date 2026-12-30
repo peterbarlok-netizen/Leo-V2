@@ -23,8 +23,10 @@ export interface IndicatorInput {
 }
 
 export interface IndicatorOutput {
-  /** Output is index-aligned with the input. null means not enough data yet. */
+  /** Primary output is aligned with input. Warm-up positions are null. */
   readonly values: readonly (number | null)[];
+  /** Additional named output lines for multi-line indicators. */
+  readonly series?: Readonly<Record<string, readonly (number | null)[]>>;
 }
 
 export type IndicatorCalculator = (
