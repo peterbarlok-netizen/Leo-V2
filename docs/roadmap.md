@@ -13,7 +13,7 @@ LEO v2 verwendet ausschließlich reguläre Versionsnummern im Format **v2.Phase.
 - Beim Wechsel in eine neue Phase wird die dritte Zahl auf 1 zurückgesetzt.
 - Keine Alpha-, Beta- oder RC-Zusätze.
 
-Aktuelle Version: **v2.2.1** (Phase 2 – Indikator-Engine, erster veröffentlichter Entwicklungsstand).
+Aktuelle Version: **v2.2.2** (Phase 2 – Indikator-Engine).
 
 ## Gesamtstatus
 
@@ -21,10 +21,10 @@ Aktuelle Version: **v2.2.1** (Phase 2 – Indikator-Engine, erster veröffentlic
 |---|---|---|
 | Separates v2-Repository | ✅ Erledigt | `peterbarlok-netizen/Leo-V2`; v1 bleibt unangetastet |
 | Technisches Grundgerüst | ✅ Erledigt | React, TypeScript, Vite, modulare Ordnerstruktur |
-| GitHub-Pages-Deployment | ✅ Erster Erfolg | Build #40 erfolgreich; Veröffentlichung erstmals bestätigt |
+| GitHub-Pages-Deployment | ✅ Erledigt | Automatischer Build und Pages-Workflow eingerichtet |
 | Architektur-Leitplanken | ✅ Festgelegt | Framework-unabhängiger Core, lokale Speicherung zuerst, Adapter für externe Systeme |
 | Zentrales Strategie-Datenmodell | 🔄 In Arbeit | Grundtypen und verschachtelte Condition-Typen angelegt; Validierung und Tests fehlen |
-| Indikator-Engine | 🔄 In Arbeit | SMA, EMA, Wilder-RSI, Registry, Unit-Tests und erstes interaktives Indikator-Labor |
+| Indikator-Engine | 🔄 In Arbeit | SMA, EMA, Wilder-RSI, MACD, ATR, Bollinger Bands und Volumen-SMA implementiert; Testlabor erweitert |
 | Bedingungs-Engine | ⬜ Offen | Verschachtelte AND-/OR-Gruppen auswerten |
 | Signal-Engine | ⬜ Offen | Gemeinsame Auswertung für Backtest und virtuelle Depots |
 | Marktdaten-Anbindung | ⬜ Offen | Binance-Adapter und einheitliche Candle-Daten |
@@ -79,3 +79,4 @@ Dann wird dieser Plan als gemeinsame Fortschrittsreferenz verwendet und nach abg
 | 30.12.2026 | Strategie-Grundtypen, Indikator-Typen, Registry, SMA/EMA/RSI-Berechnungen und erste Unit-Tests hinzugefügt. |
 | 30.12.2026 | Interaktives Indikator-Labor mit Demo-Kursdaten, Indikator-/Periodenwahl und Close/HLCC4-Quelle ergänzt. |
 | 30.12.2026 | Versionsschema v2.Phase.Entwicklungsstand festgelegt; aktuelle Version auf v2.2.1 umgestellt. |
+| 30.12.2026 | MACD, ATR, Bollinger Bands und Volumen-SMA samt Testfällen in Core und Indikator-Labor ergänzt; Version auf v2.2.2 erhöht. |
