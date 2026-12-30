@@ -30,9 +30,16 @@ export function IndicatorLab() {
 
   const definition = indicatorRegistry.get(indicator)!;
   const effectiveSource: PriceSource = indicator === "atr" || indicator === "volumeSma" ? "close" : source;
-  const setNumber = (key: keyof IndicatorParameters, value: string) => {
-    const next = Number(value);
-    if (Number.isFinite(next)) setParameters((current) => ({ ...current, [key]: next }));
+  const setNumber = (key: keyof IndicatorParameters, rawValue: string) => {
+    const next = Number(rawValue);
+    if (!Number.isFinite(next)) return;
+    setParameters((current) => {
+      if (key === "standardDeviations") return { ...current, standardDeviations: Math.max(0, Math.min(5, next)) };
+      const value = Math.max(1, Math.min(500, Math.floor(next)));
+      if (key === "fastPeriod") return { ...current, fastPeriod: Math.min(value, (current.slowPeriod ?? 26) - 1) };
+      if (key === "slowPeriod") return { ...current, slowPeriod: Math.max(value, (current.fastPeriod ?? 12) + 1) };
+      return { ...current, [key]: value };
+    });
   };
 
   const result = useMemo(() => {
@@ -78,7 +85,7 @@ export function IndicatorLab() {
           </select>
         </label>
         {indicator === "macd" ? <>
-          {periodControl("fastPeriod", "Schnelle EMA", parameters.fastPeriod ?? 12, 1)}
+          {periodControl("fastPeriod", "Schnelle EMA", parameters.fastPeriod ?? 12, 1, 499)}
           {periodControl("slowPeriod", "Langsame EMA", parameters.slowPeriod ?? 26, 2)}
           {periodControl("signalPeriod", "Signal-EMA", parameters.signalPeriod ?? 9, 1)}
         </> : <>
