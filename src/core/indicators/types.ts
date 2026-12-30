@@ -1,7 +1,16 @@
 export type IndicatorId = "sma" | "ema" | "rsi" | "macd" | "atr" | "bollinger" | "volumeSma";
 
 export interface IndicatorParameters {
-  period: number;
+  /** Main period for single-period indicators and Bollinger basis. */
+  readonly period: number;
+  /** MACD fast EMA period. */
+  readonly fastPeriod?: number;
+  /** MACD slow EMA period. */
+  readonly slowPeriod?: number;
+  /** MACD signal EMA period. */
+  readonly signalPeriod?: number;
+  /** Bollinger standard-deviation multiplier. */
+  readonly standardDeviations?: number;
 }
 
 export interface IndicatorDefinition {
