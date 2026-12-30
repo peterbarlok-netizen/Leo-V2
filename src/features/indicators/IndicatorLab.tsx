@@ -23,6 +23,7 @@ export function IndicatorLab() {
   const [period, setPeriod] = useState(14);
   const [source, setSource] = useState<PriceSource>("close");
 
+  const definition = indicatorRegistry.get(indicator);
   const result = useMemo(() => {
     const values = demoCandles.map((candle) =>
       source === "close" ? candle.close : (candle.high + candle.low + candle.close * 2) / 4
@@ -31,7 +32,6 @@ export function IndicatorLab() {
   }, [indicator, period, source]);
 
   const latest = result[result.length - 1];
-  const definition = indicatorRegistry.get(indicator);
   const rows = demoCandles.slice(-12).map((candle, index) => {
     const absoluteIndex = demoCandles.length - 12 + index;
     return { candle, value: result[absoluteIndex], index: absoluteIndex + 1 };
@@ -42,7 +42,6 @@ export function IndicatorLab() {
       <p className="eyebrow">LEO V2 · CORE TEST WORKBENCH</p>
       <h2>Indikator-Labor</h2>
       <p className="muted">Hier kannst du die bereits implementierten Indikatoren mit einem reproduzierbaren Demo-Kursdatensatz testen. Die Berechnung läuft direkt über die zentrale Core-Engine.</p>
-
       <div className="indicator-controls">
         <label>Indikator
           <select value={indicator} onChange={(event) => {
@@ -55,7 +54,10 @@ export function IndicatorLab() {
         </label>
         <label>Periode
           <input type="number" min={definition?.minPeriod ?? 1} max={definition?.maxPeriod ?? 500} value={period}
-            onChange={(event) => setPeriod(Number(event.target.value))} />
+            onChange={(event) => {
+              const next = Number(event.target.value);
+              if (Number.isFinite(next)) setPeriod(Math.min(definition?.maxPeriod ?? 500, Math.max(definition?.minPeriod ?? 1, Math.floor(next))));
+            }} />
         </label>
         <label>Kursquelle
           <select value={source} onChange={(event) => setSource(event.target.value as PriceSource)}>
@@ -64,13 +66,11 @@ export function IndicatorLab() {
           </select>
         </label>
       </div>
-
       <div className="indicator-result">
         <div><span className="muted">Aktueller {indicator.toUpperCase()}-Wert</span><strong>{latest === null ? "Noch nicht verfügbar" : latest.toFixed(4)}</strong></div>
         <div><span className="muted">Demo-Kerzen</span><strong>{demoCandles.length}</strong></div>
         <div><span className="muted">Aufwärmphase</span><strong>{result.filter((value) => value === null).length} Kerzen</strong></div>
       </div>
-
       <p className="muted indicator-description">{definition?.description}</p>
       <div className="table-wrap">
         <table className="indicator-table">
