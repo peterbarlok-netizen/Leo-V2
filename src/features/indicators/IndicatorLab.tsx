@@ -27,6 +27,7 @@ export function IndicatorLab() {
   const [indicator, setIndicator] = useState<IndicatorId>("rsi");
   const [parameters, setParameters] = useState<IndicatorParameters>({ period: 14, fastPeriod: 12, slowPeriod: 26, signalPeriod: 9, standardDeviations: 2 });
   const [source, setSource] = useState<PriceSource>("close");
+  const [numberDrafts, setNumberDrafts] = useState<Partial<Record<keyof IndicatorParameters, string>>>({});
 
   const definition = indicatorRegistry.get(indicator)!;
   const effectiveSource: PriceSource = indicator === "atr" || indicator === "volumeSma" ? "close" : source;
@@ -64,8 +65,15 @@ export function IndicatorLab() {
 
   const periodControl = (key: keyof IndicatorParameters, label: string, value: number, min = 1, max = 500, step = 1) => (
     <label>{label}
-      <input type="number" min={min} max={max} step={step} value={value}
-        onChange={(event) => setNumber(key, event.target.value)} />
+      <input type="number" inputMode="decimal" min={min} max={max} step={step}
+        value={numberDrafts[key] ?? String(value)}
+        onChange={(event) => setNumberDrafts((current) => ({ ...current, [key]: event.target.value }))}
+        onBlur={() => {
+          const draft = numberDrafts[key];
+          if (draft === undefined) return;
+          if (draft.trim() !== "") setNumber(key, draft);
+          setNumberDrafts((current) => { const next = { ...current }; delete next[key]; return next; });
+        }} />
     </label>
   );
 
