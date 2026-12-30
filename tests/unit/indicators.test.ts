@@ -20,7 +20,7 @@ describe("indicator calculations", () => {
 
   it("exposes all registered indicators and validates periods", () => {
     expect(indicatorRegistry.getAll().map(({ id }) => id)).toEqual([
-      "sma", "ema", "rsi", "macd", "atr", "bollinger", "volumeSma"
+      "sma", "ema", "rsi", "macd", "atr", "bollinger", "volumeSma", "stochRsi", "adx", "vwap", "obv", "stochastic", "mfi", "roc"
     ]);
     expect(() => indicatorRegistry.calculate("rsi", [1, 2, 3], 1)).toThrow(RangeError);
   });
