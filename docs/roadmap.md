@@ -13,7 +13,11 @@ LEO v2 verwendet ausschließlich reguläre Versionsnummern im Format **v2.Phase.
 - Beim Wechsel in eine neue Phase wird die dritte Zahl auf 1 zurückgesetzt.
 - Keine Alpha-, Beta- oder RC-Zusätze.
 
-Aktuelle Version: **v2.2.6** (Phase 2 – Indikator-Engine).
+Aktuelle Version: **v2.2.7** (Phase 2 – Indikator-Engine).
+
+## Änderungsprotokoll
+
+- **v2.2.7:** Zahlenfelder im Indikator-Labor behalten während der Eingabe ihren Textzustand und übernehmen Werte erst beim Verlassen des Feldes. Dadurch werden mehrstellige und Dezimalwerte nicht mehr während des Tippens abgeschnitten.
 
 ## Gesamtstatus
 
