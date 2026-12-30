@@ -1,0 +1,2 @@
+import { expect, test } from "@playwright/test";
+test("shows the LEO v2 application shell",async({page})=>{await page.goto("/");await expect(page.getByText("TRADING ASSISTANT · V2")).toBeVisible();await expect(page.getByRole("heading",{name:"Dashboard"})).toBeVisible();});
