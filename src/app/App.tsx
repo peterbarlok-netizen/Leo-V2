@@ -20,7 +20,7 @@ export function App() {
   return <main className="shell">
     <header className="topbar">
       <div className="brand"><span className="brand-mark">L</span><div><strong>LEO</strong><small>TRADING ASSISTANT · V2</small></div></div>
-      <span className="version">v2.0.0-alpha.2</span>
+      <span className="version">v2.2.1</span>
     </header>
     <nav className="navigation" aria-label="Hauptnavigation">
       {sections.map((section) => <NavLink key={section.to} to={section.to} end={section.to === "/"}>{section.label}</NavLink>)}
