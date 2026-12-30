@@ -72,7 +72,7 @@ export function calculateMacd(
 export function calculateAtr(input: OhlcInput, period = 14): readonly (number | null)[] {
   if (!Number.isInteger(period) || period < 1) throw new RangeError("ATR period must be a positive integer.");
   validateAligned(input);
-  const trueRanges = input.closes.map((close, index) => {
+  const trueRanges = input.closes.map((_, index) => {
     if (index === 0) return input.highs[index] - input.lows[index];
     const previousClose = input.closes[index - 1];
     return Math.max(
