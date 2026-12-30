@@ -25,7 +25,7 @@ export function IndicatorLab() {
   const [interval, setInterval] = useState<Interval>("1h");
   const [candles, setCandles] = useState<Candle[]>([]);
   const [indicator, setIndicator] = useState<IndicatorId>("stochRsi");
-  const [parameters, setParameters] = useState<IndicatorParameters>(defaults.stochRsi);
+  const [parameters, setParameters] = useState<IndicatorParameters>(defaults.stochRsi);\n  const [drafts, setDrafts] = useState<Partial<Record<keyof IndicatorParameters, string>>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const priceHost = useRef<HTMLDivElement>(null);
@@ -113,7 +113,15 @@ export function IndicatorLab() {
     setParameters((old) => ({ ...old, [key]: key === "standardDeviations" ? Math.max(0, Math.min(5, n)) : Math.max(1, Math.min(500, Math.floor(n))) }));
   };
   const numericControl = (key: keyof IndicatorParameters, label: string, min = 1, max = 500, step = 1) => (
-    <label className="lab-field">{label}<input type="number" min={min} max={max} step={step} value={parameters[key] ?? 0} onChange={(e) => setParam(key, e.target.value)} /></label>
+    <label className="lab-field">{label}<input type="number" min={min} max={max} step={step}
+      value={drafts[key] ?? String(parameters[key] ?? 0)}
+      onChange={(e) => setDrafts((old) => ({ ...old, [key]: e.target.value }))}
+      onBlur={() => {
+        const draft = drafts[key];
+        if (draft === undefined) return;
+        if (draft.trim() !== "") setParam(key, draft);
+        setDrafts((old) => { const next = { ...old }; delete next[key]; return next; });
+      }} /></label>
   );
   const needsChartOverlay = ["sma", "ema", "bollinger", "vwap"].includes(indicator);
 
@@ -124,7 +132,7 @@ export function IndicatorLab() {
     <div className="lab-toolbar">
       <label className="lab-field">Markt<select value={market} onChange={(e) => setMarket(e.target.value as Market)}><option value="SOLUSDT">SOL / USDT</option><option value="BTCUSDT">BTC / USDT</option><option value="ETHUSDT">ETH / USDT</option></select></label>
       <label className="lab-field">Zeitraum<select value={interval} onChange={(e) => setInterval(e.target.value as Interval)}><option value="15m">15 Minuten</option><option value="1h">1 Stunde</option><option value="4h">4 Stunden</option><option value="1d">1 Tag</option></select></label>
-      <label className="lab-field">Indikator<select value={indicator} onChange={(e) => { const id = e.target.value as IndicatorId; setIndicator(id); setParameters(defaults[id]); }}>{Object.entries(labels).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>
+      <label className="lab-field">Indikator<select value={indicator} onChange={(e) => { const id = e.target.value as IndicatorId; setIndicator(id); setParameters(defaults[id]); setDrafts({}); }}>{Object.entries(labels).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>
       {indicator === "macd" ? <>{numericControl("fastPeriod", "Schnelle EMA")}{numericControl("slowPeriod", "Langsame EMA", 2)}{numericControl("signalPeriod", "Signal-EMA")}</> :
         indicator === "stochRsi" ? <>{numericControl("rsiPeriod", "RSI-Periode", 2)}{numericControl("stochasticPeriod", "Stochastic-Periode")}{numericControl("smoothK", "%K-Glättung")}{numericControl("smoothD", "%D-Glättung")}</> :
         indicator === "stochastic" ? <>{numericControl("period", "Stochastic-Periode")}{numericControl("fastPeriod", "%K-Glättung")}{numericControl("signalPeriod", "%D-Glättung")}</> :
