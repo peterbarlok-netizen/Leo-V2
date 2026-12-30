@@ -35,7 +35,8 @@ export function IndicatorLab() {
     if (!Number.isFinite(next)) return;
     setParameters((current) => {
       if (key === "standardDeviations") return { ...current, standardDeviations: Math.max(0, Math.min(5, next)) };
-      const value = Math.max(1, Math.min(500, Math.floor(next)));
+      const minimum = key === "period" ? definition.minPeriod : 1;
+      const value = Math.max(minimum, Math.min(500, Math.floor(next)));
       if (key === "fastPeriod") return { ...current, fastPeriod: Math.min(value, (current.slowPeriod ?? 26) - 1) };
       if (key === "slowPeriod") return { ...current, slowPeriod: Math.max(value, (current.fastPeriod ?? 12) + 1) };
       return { ...current, [key]: value };
