@@ -1,4 +1,4 @@
-import type { IndicatorId } from "../indicators/types";
+import type { IndicatorId, IndicatorParameters } from "../indicators/types";
 
 export type StrategyConditionOperator = "and" | "or";
 export type ComparisonOperator = "greaterThan" | "greaterThanOrEqual" | "lessThan" | "lessThanOrEqual" | "crossesAbove" | "crossesBelow" | "equals";
@@ -6,7 +6,10 @@ export type ComparisonOperator = "greaterThan" | "greaterThanOrEqual" | "lessTha
 export interface IndicatorReference {
   readonly id: string;
   readonly indicator: IndicatorId;
+  /** Legacy/common period field retained for compatibility with existing strategy drafts. */
   readonly period: number;
+  /** Complete settings used by the shared indicator engine. When present, parameters.period is authoritative. */
+  readonly parameters?: IndicatorParameters;
   readonly source: "open" | "high" | "low" | "close" | "hlcc4";
   readonly timeframe: string;
 }
