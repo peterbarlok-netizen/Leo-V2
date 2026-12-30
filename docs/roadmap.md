@@ -13,7 +13,7 @@ LEO v2 verwendet ausschließlich reguläre Versionsnummern im Format **v2.Phase.
 - Beim Wechsel in eine neue Phase wird die dritte Zahl auf 1 zurückgesetzt.
 - Keine Alpha-, Beta- oder RC-Zusätze.
 
-Aktuelle Version: **v2.2.7** (Phase 2 – Indikator-Engine).
+Aktuelle Version: **v2.2.8** (Phase 2 – Indikator-Engine).
 
 ## Änderungsprotokoll
 
@@ -22,6 +22,10 @@ Aktuelle Version: **v2.2.7** (Phase 2 – Indikator-Engine).
 ## Änderungsprotokoll
 
 - **v2.2.8:** Indikator-Katalog auf 14 erweitert: Stochastic RSI, ADX/DMI, VWAP, OBV, Stochastic, MFI und ROC. Mehrlinien-Indikatoren liefern ihre Zusatzreihen über dieselbe zentrale Engine.
+
+## Änderungsprotokoll
+
+- **v2.2.8:** Das Indikator-Labor zeigt echte Binance-Spot-Kerzen für SOL, BTC und ETH in 15m, 1h, 4h und 1d. Indikatorlinien werden grafisch im Kurschart bzw. in einem eigenen Oszillator-Chart dargestellt; Parameter sind direkt anpassbar.
 
 ## Gesamtstatus
 
