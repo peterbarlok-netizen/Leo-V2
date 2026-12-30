@@ -18,8 +18,10 @@ describe("indicator calculations", () => {
     expect(result[3]).toBe(50);
   });
 
-  it("exposes the registered indicators and validates periods", () => {
-    expect(indicatorRegistry.getAll().map(({ id }) => id)).toEqual(["sma", "ema", "rsi"]);
+  it("exposes all registered indicators and validates periods", () => {
+    expect(indicatorRegistry.getAll().map(({ id }) => id)).toEqual([
+      "sma", "ema", "rsi", "macd", "atr", "bollinger", "volumeSma"
+    ]);
     expect(() => indicatorRegistry.calculate("rsi", [1, 2, 3], 1)).toThrow(RangeError);
   });
 
