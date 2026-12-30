@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateAtr, calculateBollingerBands, calculateMacd, calculateVolumeSma } from "../../src/core/indicators/advanced-calculations";
+import { calculateAdx, calculateAtr, calculateBollingerBands, calculateMacd, calculateMfi, calculateObv, calculateRoc, calculateStochastic, calculateStochasticRsi, calculateVolumeSma, calculateVwap } from "../../src/core/indicators/advanced-calculations";
 import { indicatorRegistry } from "../../src/core/indicators/registry";
 
 describe("advanced indicator calculations", () => {
@@ -61,5 +61,35 @@ describe("advanced indicator calculations", () => {
     const narrow = indicatorRegistry.calculate("bollinger", values, { period: 3, standardDeviations: 1 });
     expect(narrow.series?.upper?.[2]).toBeLessThan(standard.series?.upper?.[2] ?? Infinity);
     expect(narrow.series?.lower?.[2]).toBeGreaterThan(standard.series?.lower?.[2] ?? -Infinity);
+  });
+});
+
+describe("expanded momentum, trend and volume indicators", () => {
+  const highs = [11, 12, 13, 14, 15, 16, 17, 18];
+  const lows = [9, 10, 11, 12, 13, 14, 15, 16];
+  const closes = [10, 11, 12, 13, 14, 15, 16, 17];
+  const volumes = [100, 110, 120, 130, 140, 150, 160, 170];
+
+  it("calculates stochastic %K and %D", () => {
+    const result = calculateStochastic({ highs, lows, closes }, 3, 2, 2);
+    expect(result.k).toHaveLength(closes.length);
+    expect(result.d.at(-1)).not.toBeNull();
+  });
+  it("calculates Stochastic RSI with two aligned output lines", () => {
+    const result = calculateStochasticRsi(closes, 2, 3, 2, 2);
+    expect(result.k).toHaveLength(closes.length);
+    expect(result.d.at(-1)).not.toBeNull();
+  });
+  it("calculates ADX and directional movement lines", () => {
+    const result = calculateAdx({ highs, lows, closes }, 2);
+    expect(result.plusDi.at(-1)).not.toBeNull();
+    expect(result.minusDi.at(-1)).not.toBeNull();
+    expect(result.adx.at(-1)).not.toBeNull();
+  });
+  it("calculates VWAP, OBV, MFI and ROC", () => {
+    expect(calculateVwap({ highs, lows, closes }, volumes).at(-1)).not.toBeNull();
+    expect(calculateObv(closes, volumes)).toHaveLength(closes.length);
+    expect(calculateMfi({ highs, lows, closes }, volumes, 2).at(-1)).not.toBeNull();
+    expect(calculateRoc(closes, 2).at(-1)).toBeCloseTo(100 * (17 / 15 - 1));
   });
 });
