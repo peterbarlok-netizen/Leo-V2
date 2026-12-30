@@ -73,7 +73,7 @@ describe("expanded momentum, trend and volume indicators", () => {
   it("calculates stochastic %K and %D", () => {
     const result = calculateStochastic({ highs, lows, closes }, 3, 2, 2);
     expect(result.k).toHaveLength(closes.length);
-    expect(result.d.at(-1)).not.toBeNull();
+    expect(result.d[result.d.length - 1]).not.toBeNull();
   });
   it("calculates Stochastic RSI with two aligned output lines", () => {
     const result = calculateStochasticRsi(closes, 2, 3, 2, 2);
@@ -82,14 +82,14 @@ describe("expanded momentum, trend and volume indicators", () => {
   });
   it("calculates ADX and directional movement lines", () => {
     const result = calculateAdx({ highs, lows, closes }, 2);
-    expect(result.plusDi.at(-1)).not.toBeNull();
-    expect(result.minusDi.at(-1)).not.toBeNull();
-    expect(result.adx.at(-1)).not.toBeNull();
+    expect(result.plusDi[result.plusDi.length - 1]).not.toBeNull();
+    expect(result.minusDi[result.minusDi.length - 1]).not.toBeNull();
+    expect(result.adx[result.adx.length - 1]).not.toBeNull();
   });
   it("calculates VWAP, OBV, MFI and ROC", () => {
-    expect(calculateVwap({ highs, lows, closes }, volumes).at(-1)).not.toBeNull();
+    expect(calculateVwap({ highs, lows, closes }, volumes)[closes.length - 1]).not.toBeNull();
     expect(calculateObv(closes, volumes)).toHaveLength(closes.length);
-    expect(calculateMfi({ highs, lows, closes }, volumes, 2).at(-1)).not.toBeNull();
+    expect(calculateMfi({ highs, lows, closes }, volumes, 2)[closes.length - 1]).not.toBeNull();
     expect(calculateRoc(closes, 2).at(-1)).toBeCloseTo(100 * (17 / 15 - 1));
   });
 });
