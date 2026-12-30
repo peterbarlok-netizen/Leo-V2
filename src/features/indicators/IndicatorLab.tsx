@@ -20,12 +20,13 @@ const indicatorLabels: Record<IndicatorId, string> = {
   macd: "MACD · Moving Average Convergence Divergence",
   atr: "ATR · Average True Range",
   bollinger: "Bollinger Bands",
-  volumeSma: "Volumen-SMA"
+  volumeSma: "Volumen-SMA",
+  stochRsi: "Stochastic RSI", adx: "ADX / DMI", vwap: "VWAP", obv: "OBV", stochastic: "Stochastic", mfi: "MFI", roc: "ROC"
 };
 
 export function IndicatorLab() {
   const [indicator, setIndicator] = useState<IndicatorId>("rsi");
-  const [parameters, setParameters] = useState<IndicatorParameters>({ period: 14, fastPeriod: 12, slowPeriod: 26, signalPeriod: 9, standardDeviations: 2 });
+  const [parameters, setParameters] = useState<IndicatorParameters>({ period: 14, fastPeriod: 12, slowPeriod: 26, signalPeriod: 9, standardDeviations: 2, rsiPeriod: 14, stochasticPeriod: 14, smoothK: 3, smoothD: 3, overbought: 80, oversold: 20 });
   const [source, setSource] = useState<PriceSource>("close");
   const [numberDrafts, setNumberDrafts] = useState<Partial<Record<keyof IndicatorParameters, string>>>({});
 
@@ -97,6 +98,15 @@ export function IndicatorLab() {
           {periodControl("fastPeriod", "Schnelle EMA", parameters.fastPeriod ?? 12, 1, 499)}
           {periodControl("slowPeriod", "Langsame EMA", parameters.slowPeriod ?? 26, 2)}
           {periodControl("signalPeriod", "Signal-EMA", parameters.signalPeriod ?? 9, 1)}
+        </> : indicator === "stochRsi" ? <>
+          {periodControl("rsiPeriod", "RSI-Periode", parameters.rsiPeriod ?? 14, 2)}
+          {periodControl("stochasticPeriod", "Stochastic-Periode", parameters.stochasticPeriod ?? 14, 1)}
+          {periodControl("smoothK", "%K-Glättung", parameters.smoothK ?? 3, 1)}
+          {periodControl("smoothD", "%D-Glättung", parameters.smoothD ?? 3, 1)}
+        </> : indicator === "stochastic" ? <>
+          {periodControl("period", "Stochastic-Periode", parameters.period, 1)}
+          {periodControl("fastPeriod", "%K-Glättung", parameters.fastPeriod ?? 3, 1)}
+          {periodControl("signalPeriod", "%D-Glättung", parameters.signalPeriod ?? 3, 1)}
         </> : <>
           {periodControl("period", indicator === "bollinger" ? "Band-Periode" : "Periode", parameters.period, definition.minPeriod)}
           {indicator === "bollinger" && periodControl("standardDeviations", "Standardabweichungen", parameters.standardDeviations ?? 2, 0, 5, 0.1)}
@@ -123,7 +133,7 @@ export function IndicatorLab() {
           </tr>)}</tbody>
         </table>
       </div>
-      <p className="indicator-note">Demo-Daten, keine Live-Marktdaten und keine Handelssignale. MACD: schnelle, langsame und Signal-EMA frei einstellbar. Bollinger: Periode und Standardabweichung frei einstellbar. ATR benötigt High, Low und Close.</p>
+      <p className="indicator-note">Demo-Daten, keine Live-Marktdaten und keine Handelssignale. Multi-Linien-Indikatoren zeigen ihre Zusatzreihen in der Tabelle. VWAP wird über das gelieferte Datenfenster kumuliert; für Live-Anwendungen wird später ein Session-Reset ergänzt.</p>
     </section>
   );
 }
