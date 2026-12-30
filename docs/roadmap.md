@@ -12,7 +12,7 @@
 | GitHub-Pages-Deployment | ✅ Erster Erfolg | Build #40 erfolgreich; Veröffentlichung erstmals bestätigt |
 | Architektur-Leitplanken | ✅ Festgelegt | Framework-unabhängiger Core, lokale Speicherung zuerst, Adapter für externe Systeme |
 | Zentrales Strategie-Datenmodell | 🔄 In Arbeit | Grundtypen und verschachtelte Condition-Typen angelegt; Validierung und Tests fehlen |
-| Indikator-Engine | 🔄 In Arbeit | SMA, EMA, Wilder-RSI, Registry und erste Unit-Tests angelegt; CI-Prüfung ausstehend |
+| Indikator-Engine | 🔄 In Arbeit | SMA, EMA, Wilder-RSI, Registry, Unit-Tests und erstes interaktives Indikator-Labor |
 | Bedingungs-Engine | ⬜ Offen | Verschachtelte AND-/OR-Gruppen auswerten |
 | Signal-Engine | ⬜ Offen | Gemeinsame Auswertung für Backtest und virtuelle Depots |
 | Marktdaten-Anbindung | ⬜ Offen | Binance-Adapter und einheitliche Candle-Daten |
@@ -31,7 +31,7 @@
 |---:|---|---|---|---|
 | 0 | Fundament | Repository, React/TS/Vite, Grundnavigation, CI und Pages | Build und Tests laufen; v2 separat online | ✅ Erledigt |
 | 1 | Strategie-Datenmodell | Einheitliches Schema für Strategie, Regeln, Parameter und Versionen | Strategie ist eindeutig serialisierbar, validierbar und versionierbar | 🔄 In Arbeit |
-| 2 | Indikator-Engine | Indikator-Registry, Definitionen, Parameter und Berechnungs-Schnittstellen | Indikatoren lassen sich einheitlich registrieren und testen | 🔄 In Arbeit |
+| 2 | Indikator-Engine | Registry, Definitionen, Parameter, Berechnungen und Testoberfläche | Indikatoren lassen sich einheitlich registrieren, berechnen und in der App prüfen | 🔄 In Arbeit |
 | 3 | Bedingungs-Engine | Vergleichsoperatoren sowie beliebig verschachtelte AND-/OR-Gruppen | Komplexe Regelbäume werden korrekt ausgewertet | ⬜ Offen |
 | 4 | Signal-Engine | Einheitliche Buy-/Sell-/Wait-Auswertung mit Zeitbezug | Gleiche Eingaben ergeben in Backtest und Depot dieselben Signale | ⬜ Offen |
 | 5 | Marktdaten | Candle-Modell, Binance-Adapter, Zeitintervalle und Datenprüfung | Historische und aktuelle Marktdaten erfüllen denselben Vertrag | ⬜ Offen |
@@ -64,4 +64,5 @@ Dann wird dieser Plan als gemeinsame Fortschrittsreferenz verwendet und nach abg
 | Datum | Änderung |
 |---|---|
 | 30.12.2026 | Arbeitsplan angelegt; Fundament als erledigt markiert; Strategie-Datenmodell als nächster Arbeitsschritt festgelegt. |
-| 30.12.2026 | Strategie-Grundtypen, Indikator-Typen, Registry, SMA/EMA/RSI-Berechnungen und erste Unit-Tests hinzugefügt. CI-Prüfung läuft noch. |
+| 30.12.2026 | Strategie-Grundtypen, Indikator-Typen, Registry, SMA/EMA/RSI-Berechnungen und erste Unit-Tests hinzugefügt. |
+| 30.12.2026 | Interaktives Indikator-Labor mit Demo-Kursdaten, Indikator-/Periodenwahl und Close/HLCC4-Quelle ergänzt. Version auf alpha.2 erhöht. |
