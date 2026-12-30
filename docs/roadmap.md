@@ -3,6 +3,18 @@
 **Stand:** 30.12.2026  
 **Leitlinie:** Funktionalität, Datenqualität und eine saubere Architektur haben Vorrang. Die optische Angleichung an LEO v1 folgt später.
 
+## Versionsschema
+
+LEO v2 verwendet ausschließlich reguläre Versionsnummern im Format **v2.Phase.Entwicklungsstand**.
+
+- Erste Zahl: Hauptversion (2 = LEO v2).
+- Zweite Zahl: aktuelle Phase aus diesem Arbeitsplan.
+- Dritte Zahl: fortlaufender Entwicklungsstand innerhalb der Phase.
+- Beim Wechsel in eine neue Phase wird die dritte Zahl auf 1 zurückgesetzt.
+- Keine Alpha-, Beta- oder RC-Zusätze.
+
+Aktuelle Version: **v2.2.1** (Phase 2 – Indikator-Engine, erster veröffentlichter Entwicklungsstand).
+
 ## Gesamtstatus
 
 | Bereich | Status | Ergebnis / nächster Schritt |
@@ -65,4 +77,5 @@ Dann wird dieser Plan als gemeinsame Fortschrittsreferenz verwendet und nach abg
 |---|---|
 | 30.12.2026 | Arbeitsplan angelegt; Fundament als erledigt markiert; Strategie-Datenmodell als nächster Arbeitsschritt festgelegt. |
 | 30.12.2026 | Strategie-Grundtypen, Indikator-Typen, Registry, SMA/EMA/RSI-Berechnungen und erste Unit-Tests hinzugefügt. |
-| 30.12.2026 | Interaktives Indikator-Labor mit Demo-Kursdaten, Indikator-/Periodenwahl und Close/HLCC4-Quelle ergänzt. Version auf alpha.2 erhöht. |
+| 30.12.2026 | Interaktives Indikator-Labor mit Demo-Kursdaten, Indikator-/Periodenwahl und Close/HLCC4-Quelle ergänzt. |
+| 30.12.2026 | Versionsschema v2.Phase.Entwicklungsstand festgelegt; aktuelle Version auf v2.2.1 umgestellt. |
