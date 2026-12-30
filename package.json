@@ -1,7 +1,7 @@
 {
   "name": "leo-v2",
   "private": true,
-  "version": "2.2.4",
+  "version": "2.2.5",
   "type": "module",
   "scripts": {"dev":"vite","build":"tsc -b && vite build","preview":"vite preview","test":"vitest run","test:watch":"vitest","test:e2e":"playwright test","typecheck":"tsc -b --pretty"},
   "dependencies": {"@vitejs/plugin-react":"^4.3.4","lightweight-charts":"^5.0.8","react":"^18.3.1","react-dom":"^18.3.1","react-router-dom":"^6.28.1"},
