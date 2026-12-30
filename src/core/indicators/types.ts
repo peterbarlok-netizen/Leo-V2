@@ -1,4 +1,4 @@
-export type IndicatorId = "sma" | "ema" | "rsi" | "macd" | "atr" | "bollinger" | "volumeSma";
+export type IndicatorId = "sma" | "ema" | "rsi" | "macd" | "atr" | "bollinger" | "volumeSma" | "stochRsi" | "adx" | "vwap" | "obv" | "stochastic" | "mfi" | "roc";
 
 export interface IndicatorParameters {
   /** Main period for single-period indicators and Bollinger basis. */
@@ -11,6 +11,12 @@ export interface IndicatorParameters {
   readonly signalPeriod?: number;
   /** Bollinger standard-deviation multiplier. */
   readonly standardDeviations?: number;
+  readonly rsiPeriod?: number;
+  readonly stochasticPeriod?: number;
+  readonly smoothK?: number;
+  readonly smoothD?: number;
+  readonly overbought?: number;
+  readonly oversold?: number;
 }
 
 export interface IndicatorDefinition {
