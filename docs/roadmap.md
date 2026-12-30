@@ -19,6 +19,10 @@ Aktuelle Version: **v2.2.7** (Phase 2 – Indikator-Engine).
 
 - **v2.2.7:** Zahlenfelder im Indikator-Labor behalten während der Eingabe ihren Textzustand und übernehmen Werte erst beim Verlassen des Feldes. Dadurch werden mehrstellige und Dezimalwerte nicht mehr während des Tippens abgeschnitten.
 
+## Änderungsprotokoll
+
+- **v2.2.8:** Indikator-Katalog auf 14 erweitert: Stochastic RSI, ADX/DMI, VWAP, OBV, Stochastic, MFI und ROC. Mehrlinien-Indikatoren liefern ihre Zusatzreihen über dieselbe zentrale Engine.
+
 ## Gesamtstatus
 
 | Bereich | Status | Ergebnis / nächster Schritt |
@@ -28,7 +32,7 @@ Aktuelle Version: **v2.2.7** (Phase 2 – Indikator-Engine).
 | GitHub-Pages-Deployment | ✅ Erledigt | Automatischer Build und Pages-Workflow eingerichtet |
 | Architektur-Leitplanken | ✅ Festgelegt | Framework-unabhängiger Core, lokale Speicherung zuerst, Adapter für externe Systeme |
 | Zentrales Strategie-Datenmodell | 🔄 In Arbeit | Strategie-Indikatorreferenzen unterstützen vollständige Parameter |
-| Indikator-Engine | 🔄 In Arbeit | SMA, EMA, Wilder-RSI, MACD, ATR, Bollinger Bands und Volumen-SMA; MACD-/Bollinger-Parameter konfigurierbar |
+| Indikator-Engine | 🔄 In Arbeit | SMA, EMA, Wilder-RSI, MACD, ATR, Bollinger Bands, Volumen-SMA, Stochastic RSI, ADX/DMI, VWAP, OBV, Stochastic, MFI und ROC; mehrlinige Ausgaben und konfigurierbare Parameter |
 | Bedingungs-Engine | ⬜ Offen | Verschachtelte AND-/OR-Gruppen auswerten |
 | Signal-Engine | ⬜ Offen | Gemeinsame Auswertung für Backtest und virtuelle Depots |
 | Marktdaten-Anbindung | ⬜ Offen | Binance-Adapter und einheitliche Candle-Daten |
