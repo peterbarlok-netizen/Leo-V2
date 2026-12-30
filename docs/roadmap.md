@@ -9,11 +9,11 @@ LEO v2 verwendet ausschließlich reguläre Versionsnummern im Format **v2.Phase.
 
 - Erste Zahl: Hauptversion (2 = LEO v2).
 - Zweite Zahl: aktuelle Phase aus diesem Arbeitsplan.
-- Dritte Zahl: fortlaufender Entwicklungsstand innerhalb der Phase.
+- Dritte Zahl: fortlaufender Entwicklungsstand innerhalb dieser Phase.
 - Beim Wechsel in eine neue Phase wird die dritte Zahl auf 1 zurückgesetzt.
 - Keine Alpha-, Beta- oder RC-Zusätze.
 
-Aktuelle Version: **v2.2.4** (Phase 2 – Indikator-Engine).
+Aktuelle Version: **v2.2.5** (Phase 2 – Indikator-Engine).
 
 ## Gesamtstatus
 
@@ -23,8 +23,8 @@ Aktuelle Version: **v2.2.4** (Phase 2 – Indikator-Engine).
 | Technisches Grundgerüst | ✅ Erledigt | React, TypeScript, Vite, modulare Ordnerstruktur |
 | GitHub-Pages-Deployment | ✅ Erledigt | Automatischer Build und Pages-Workflow eingerichtet |
 | Architektur-Leitplanken | ✅ Festgelegt | Framework-unabhängiger Core, lokale Speicherung zuerst, Adapter für externe Systeme |
-| Zentrales Strategie-Datenmodell | 🔄 In Arbeit | Grundtypen und verschachtelte Condition-Typen angelegt; Validierung und Tests fehlen |
-| Indikator-Engine | 🔄 In Arbeit | SMA, EMA, Wilder-RSI, MACD, ATR, Bollinger Bands und Volumen-SMA implementiert; Testlabor erweitert |
+| Zentrales Strategie-Datenmodell | 🔄 In Arbeit | Strategie-Indikatorreferenzen unterstützen vollständige Parameter |
+| Indikator-Engine | 🔄 In Arbeit | SMA, EMA, Wilder-RSI, MACD, ATR, Bollinger Bands und Volumen-SMA; MACD-/Bollinger-Parameter konfigurierbar |
 | Bedingungs-Engine | ⬜ Offen | Verschachtelte AND-/OR-Gruppen auswerten |
 | Signal-Engine | ⬜ Offen | Gemeinsame Auswertung für Backtest und virtuelle Depots |
 | Marktdaten-Anbindung | ⬜ Offen | Binance-Adapter und einheitliche Candle-Daten |
@@ -43,7 +43,7 @@ Aktuelle Version: **v2.2.4** (Phase 2 – Indikator-Engine).
 |---:|---|---|---|---|
 | 0 | Fundament | Repository, React/TS/Vite, Grundnavigation, CI und Pages | Build und Tests laufen; v2 separat online | ✅ Erledigt |
 | 1 | Strategie-Datenmodell | Einheitliches Schema für Strategie, Regeln, Parameter und Versionen | Strategie ist eindeutig serialisierbar, validierbar und versionierbar | 🔄 In Arbeit |
-| 2 | Indikator-Engine | Registry, Definitionen, Parameter, Berechnungen und Testoberfläche | Indikatoren lassen sich einheitlich registrieren, berechnen und in der App prüfen | 🔄 In Arbeit |
+| 2 | Indikator-Engine | Registry, Definitionen, vollständige Parameter und Testoberfläche | Indikatoren lassen sich konfigurieren, registrieren, berechnen und in der App prüfen | 🔄 In Arbeit |
 | 3 | Bedingungs-Engine | Vergleichsoperatoren sowie beliebig verschachtelte AND-/OR-Gruppen | Komplexe Regelbäume werden korrekt ausgewertet | ⬜ Offen |
 | 4 | Signal-Engine | Einheitliche Buy-/Sell-/Wait-Auswertung mit Zeitbezug | Gleiche Eingaben ergeben in Backtest und Depot dieselben Signale | ⬜ Offen |
 | 5 | Marktdaten | Candle-Modell, Binance-Adapter, Zeitintervalle und Datenprüfung | Historische und aktuelle Marktdaten erfüllen denselben Vertrag | ⬜ Offen |
@@ -79,4 +79,5 @@ Dann wird dieser Plan als gemeinsame Fortschrittsreferenz verwendet und nach abg
 | 30.12.2026 | Strategie-Grundtypen, Indikator-Typen, Registry, SMA/EMA/RSI-Berechnungen und erste Unit-Tests hinzugefügt. |
 | 30.12.2026 | Interaktives Indikator-Labor mit Demo-Kursdaten, Indikator-/Periodenwahl und Close/HLCC4-Quelle ergänzt. |
 | 30.12.2026 | Versionsschema v2.Phase.Entwicklungsstand festgelegt; aktuelle Version auf v2.2.1 umgestellt. |
-| 30.12.2026 | MACD, ATR, Bollinger Bands und Volumen-SMA samt Testfällen in Core und Indikator-Labor ergänzt; Version auf v2.2.4 erhöht. |
+| 30.12.2026 | MACD, ATR, Bollinger Bands und Volumen-SMA samt Testfällen in Core und Indikator-Labor ergänzt. |
+| 30.12.2026 | MACD fast/slow/signal-Perioden und Bollinger-Standardabweichung konfigurierbar gemacht; Strategie-Indikatorreferenzen um vollständige Parameter erweitert; Version auf v2.2.5 erhöht. |
