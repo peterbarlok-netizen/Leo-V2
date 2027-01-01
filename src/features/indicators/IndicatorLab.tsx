@@ -20,6 +20,10 @@ const defaults: Record<IndicatorId, IndicatorParameters> = {
 };
 const colors = ["#e6ad45", "#48b7e8", "#c18af2", "#65c995"];
 const SETTINGS_KEY = "leo-v2.indicator-lab.settings";
+type PriceSource = "open" | "high" | "low" | "close" | "hl2" | "hlc3" | "ohlc4" | "hlcc4" | "volume";
+type SettingsTab = "inputs" | "style" | "visibility";
+const sources: {value:PriceSource;label:string}[] = [
+{value:"open",label:"Eröffnungspreis"},{value:"high",label:"Hoch"},{value:"low",label:"Tief"},{value:"close",label:"Schließungspreis"},{value:"volume",label:"Volumen"},{value:"hl2",label:"(H + L) / 2"},{value:"hlc3",label:"(H + L + C) / 3"},{value:"ohlc4",label:"(O + H + L + C) / 4"},{value:"hlcc4",label:"(H + L + C + C) / 4"}];
 const intervalOptions: { value: Interval; label: string; source: string; factor: number }[] = [
   { value: "1m", label: "1 Minute", source: "1m", factor: 1 }, { value: "5m", label: "5 Minuten", source: "5m", factor: 1 }, { value: "10m", label: "10 Minuten", source: "5m", factor: 2 }, { value: "15m", label: "15 Minuten", source: "15m", factor: 1 }, { value: "30m", label: "30 Minuten", source: "30m", factor: 1 }, { value: "45m", label: "45 Minuten", source: "15m", factor: 3 }, { value: "1h", label: "1 Stunde", source: "1h", factor: 1 }, { value: "2h", label: "2 Stunden", source: "2h", factor: 1 }, { value: "4h", label: "4 Stunden", source: "4h", factor: 1 }, { value: "1d", label: "1 Tag", source: "1d", factor: 1 }, { value: "1w", label: "1 Woche", source: "1w", factor: 1 }, { value: "1M", label: "1 Monat", source: "1M", factor: 1 }
 ];
@@ -59,6 +63,17 @@ export function IndicatorLab() {
   const [market, setMarket] = useState<Market>(initialSettings.market);
   const [interval, setInterval] = useState<Interval>(initialSettings.interval);
   const [candles, setCandles] = useState<Candle[]>([]);
+  const [settingsTab,setSettingsTab]=useState<SettingsTab>("inputs");
+  const [source,setSource]=useState<PriceSource>("close");
+  const [smoothMethod,setSmoothMethod]=useState<"SMA"|"EMA">("SMA");
+  const [smoothLength,setSmoothLength]=useState(14);
+  const [overbought,setOverbought]=useState(70);
+  const [oversold,setOversold]=useState(30);
+  const [lineColor,setLineColor]=useState("#e6ad45");
+  const [lineWidth,setLineWidth]=useState(2);
+  const [showMain,setShowMain]=useState(true);
+  const [showSecondary,setShowSecondary]=useState(true);
+  const [visibleIntervals,setVisibleIntervals]=useState<Interval[]>(intervalOptions.map(o=>o.value));
   const [indicator, setIndicator] = useState<IndicatorId>(initialSettings.indicator);
   const [parameters, setParameters] = useState<IndicatorParameters>(initialSettings.parameters);
   const [drafts, setDrafts] = useState<Partial<Record<keyof IndicatorParameters, string>>>({});
@@ -68,8 +83,8 @@ export function IndicatorLab() {
   const oscillatorHost = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    window.localStorage.setItem(SETTINGS_KEY, JSON.stringify({ market, interval, indicator, parameters }));
-  }, [market, interval, indicator, parameters]);
+    window.localStorage.setItem(SETTINGS_KEY, JSON.stringify({ market, interval, indicator, parameters, source, smoothMethod, smoothLength, overbought, oversold, lineColor, lineWidth, showMain, showSecondary, visibleIntervals }));
+  }, [market, interval, indicator, parameters, source, smoothMethod, smoothLength, overbought, oversold, lineColor, lineWidth, showMain, showSecondary, visibleIntervals]);
 
   useEffect(() => {
     let active = true;
@@ -94,11 +109,11 @@ export function IndicatorLab() {
 
   const output = useMemo(() => {
     if (!candles.length) return null;
-    const closes = candles.map((c) => c.close);
-    return indicatorRegistry.calculate(indicator, closes, parameters, {
+    const values = candles.map(c => source === "open" ? c.open : source === "high" ? c.high : source === "low" ? c.low : source === "volume" ? c.volume : source === "hl2" ? (c.high+c.low)/2 : source === "hlc3" ? (c.high+c.low+c.close)/3 : source === "ohlc4" ? (c.open+c.high+c.low+c.close)/4 : source === "hlcc4" ? (c.high+c.low+2*c.close)/4 : c.close);
+    return indicatorRegistry.calculate(indicator, values, parameters, {
       highs: candles.map((c) => c.high), lows: candles.map((c) => c.low), volumes: candles.map((c) => c.volume)
     });
-  }, [candles, indicator, parameters]);
+  }, [candles, indicator, parameters, source]);
 
   useEffect(() => {
     if (!priceHost.current || !oscillatorHost.current || !candles.length || !output) return;
@@ -133,14 +148,15 @@ export function IndicatorLab() {
       Object.entries(output.series ?? {}).forEach(([name, values], i) => addPriceLine(values, colors[(i + 1) % colors.length], name));
     }
 
+    const inScope = visibleIntervals.includes(interval);
     const lines = [{ name: labels[indicator], values: output.values }, ...Object.entries(output.series ?? {}).map(([name, values]) => ({ name, values }))];
     const oscillatorSeries = lines.map((line, index) => {
-      const series = oscillatorChart.addSeries(LineSeries, { color: colors[index % colors.length], lineWidth: 2, title: line.name, priceLineVisible: false });
+      const series = oscillatorChart.addSeries(LineSeries, { color: index === 0 ? lineColor : colors[index % colors.length], lineWidth: index === 0 ? lineWidth as 1|2|3|4 : 2, title: line.name, priceLineVisible: false, visible: inScope && (index === 0 ? showMain : showSecondary) });
       series.setData(line.values.flatMap((v, i) => v === null ? [] : [{ time: candles[i].time as Time, value: v }]));
       return { series, values: line.values };
     });
     if (indicator === "rsi" || indicator === "stochRsi" || indicator === "stochastic" || indicator === "mfi") {
-      [20, 80].forEach((value) => {
+      [oversold, overbought].forEach((value) => {
         const line = oscillatorChart.addSeries(LineSeries, { color: "#657587", lineStyle: 2, lineWidth: 1, priceLineVisible: false, lastValueVisible: false });
         line.setData(candles.map(c => ({ time: c.time as Time, value })));
       });
@@ -200,7 +216,7 @@ export function IndicatorLab() {
       priceChart.remove();
       oscillatorChart.remove();
     };
-  }, [candles, indicator, output]);
+  }, [candles, indicator, output, visibleIntervals, interval, lineColor, lineWidth, showMain, showSecondary, oversold, overbought]);
 
   const latest = output?.values[output.values.length - 1] ?? null;
   const setParam = (key: keyof IndicatorParameters, value: string) => {
