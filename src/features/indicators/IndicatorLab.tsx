@@ -270,8 +270,8 @@ export function IndicatorLab() {
     {settingsTab==="inputs" && <div className="lab-toolbar">
       <label className="lab-field">Markt<select value={market} onChange={(e) => setMarket(e.target.value as Market)}><option value="SOLUSDT">SOL / USDT</option><option value="BTCUSDT">BTC / USDT</option><option value="ETHUSDT">ETH / USDT</option></select></label>
       <label className="lab-field">Zeitraum<select value={interval} onChange={(e) => setInterval(e.target.value as Interval)}>{intervalOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
-      <label className="lab-field">Quelle<select value={source} onChange={e=>setSource(e.target.value as PriceSource)}>{sources.map(s=><option key={s.value} value={s.value}>{s.label}</option>)}</select></label>
       <label className="lab-field">Indikator<select value={indicator} onChange={(e) => { const id = e.target.value as IndicatorId; setIndicator(id); setParameters(defaults[id]); setDrafts({}); }}>{Object.entries(labels).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>
+      <label className="lab-field">Quelle<select value={source} onChange={e=>setSource(e.target.value as PriceSource)}>{sources.map(s=><option key={s.value} value={s.value}>{s.label}</option>)}</select></label>
       {indicator === "rsi" && <>
         <label className="lab-field">Glättung<select value={smoothMethod} onChange={e=>setSmoothMethod(e.target.value as "SMA"|"EMA")}><option value="SMA">SMA</option><option value="EMA">EMA</option></select></label>
         <label className="lab-field">Glättungslänge<input type="number" min="1" max="500" value={smoothLength} onChange={e=>setSmoothLength(Math.max(1,Math.min(500,Number(e.target.value)||1)))}/></label>
