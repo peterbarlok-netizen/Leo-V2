@@ -99,8 +99,8 @@ export function IndicatorLab() {
   const oscillatorHost = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    window.localStorage.setItem(SETTINGS_KEY, JSON.stringify({ market, interval, indicator, parameters, source, smoothMethod, smoothLength, overbought, oversold, lineColor, lineWidth, showMain, showSecondary, visibleIntervals }));
-  }, [market, interval, indicator, parameters, source, smoothMethod, smoothLength, overbought, oversold, lineColor, lineWidth, showMain, showSecondary, visibleIntervals]);
+    window.localStorage.setItem(SETTINGS_KEY, JSON.stringify({ market, interval, indicator, parameters, source, smoothMethod, smoothLength, overbought, oversold, lineColor, lineWidth, lineStyles, showMain, showSecondary, visibleIntervals }));
+  }, [market, interval, indicator, parameters, source, smoothMethod, smoothLength, overbought, oversold, lineColor, lineWidth, lineStyles, showMain, showSecondary, visibleIntervals]);
 
   useEffect(() => {
     let active = true;
