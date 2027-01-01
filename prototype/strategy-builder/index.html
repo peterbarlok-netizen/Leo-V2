@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10141c"><title>LEO · Strategie-Builder Konzept</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">L</div><div><b>LEO</b><span>TRADING ASSISTANT</span></div></div>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav><a href="#" class="nav-item"><span>⌂</span> Übersicht</a><a href="#" class="nav-item"><span>◫</span> Indikator-Labor</a><a href="#" class="nav-item active"><span>⌘</span> Strategie-Builder</a><a href="#" class="nav-item"><span>▤</span> Strategiebibliothek</a><a href="#" class="nav-item"><span>◷</span> Backtest</a></nav>
+      <div class="sidebar-bottom"><div class="connection-dot"></div><span>Lokaler Entwurf</span><small>PROTOTYP · NICHT LIVE</small></div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><div class="crumb">LEO V2 <span>/</span> STRATEGIE-ENTWICKLUNG</div><div class="top-actions"><span class="draft-pill">● ENTWURF</span><button class="btn ghost" id="exportBtn">↓ Export JSON</button><button class="btn primary" id="saveBtn">Entwurf speichern</button></div></header>
+      <section class="page-heading"><div><div class="eyebrow">STRATEGIE-WERKSTATT <span>· KONZEPT 0.1</span></div><h1>Strategie-Builder</h1><p>Baue deine Handelslogik aus Indikatoren und klaren Regeln zusammen.</p></div><div class="strategy-state"><span class="state-icon">⌘</span><div><b>Strategie-Entwurf</b><small>Wird lokal in diesem Browser gespeichert</small></div></div></section>
+      <section class="meta-card">
+        <div class="field grow"><label>STRATEGIENNAME</label><input id="strategyName" value="Meine RSI Trendstrategie" maxlength="80"></div>
+        <div class="field"><label>MARKT / COIN</label><select id="market"><option>SOLUSDT</option><option>BTCUSDT</option><option>ETHUSDT</option><option>LINKUSDT</option><option>Ohne Festlegung</option></select></div>
+        <div class="field"><label>ZEITINTERVALL</label><select id="timeframe"><option>15m</option><option>5m</option><option>1h</option><option>4h</option><option>1d</option><option>Gemischt</option></select></div>
+      </section>
+      <section class="builder-layout">
+        <div class="builder-main">
+          <div class="section-head"><div><div class="eyebrow">REGELWERK</div><h2>Wann soll gehandelt werden?</h2></div><span class="muted" id="ruleCount">4 Regelbereiche</span></div>
+          <div class="rule-tabs" id="ruleTabs">
+            <button class="rule-tab active" data-area="buy"><span class="tab-symbol buy">↗</span><span><b>BUY</b><small>Einstieg</small></span><i id="count-buy">2</i></button>
+            <button class="rule-tab" data-area="sell"><span class="tab-symbol sell">↘</span><span><b>SELL</b><small>Ausstieg</small></span><i id="count-sell">1</i></button>
+            <button class="rule-tab" data-area="stop"><span class="tab-symbol stop">⌁</span><span><b>STOP-LOSS</b><small>Verlust begrenzen</small></span><i id="count-stop">1</i></button>
+            <button class="rule-tab" data-area="take"><span class="tab-symbol take">◎</span><span><b>TAKE-PROFIT</b><small>Gewinn sichern</small></span><i id="count-take">1</i></button>
+          </div>
+          <div class="editor-card">
+            <div class="editor-head"><div><div class="area-kicker" id="areaKicker">ENTRY CONDITIONS</div><h3 id="areaTitle">Kaufregeln</h3><p id="areaDescription">Alle Bedingungen müssen erfüllt sein, damit ein Kaufsignal entsteht.</p></div><button class="btn small ghost" id="addCondition">＋ Bedingung</button></div>
+            <div class="group-toolbar"><span class="group-label">REGELGRUPPE</span><div class="segmented"><button class="selected" data-operator="and">UND</button><button data-operator="or">ODER</button></div><span class="hint">Legt fest, wie die Elemente dieser Gruppe verknüpft werden.</span></div>
+            <div id="conditionTree" class="condition-tree"></div>
+            <div class="add-row"><button class="add-link" id="addGroup">＋ Untergruppe hinzufügen</button><span>Verschachtelte UND-/ODER-Logik</span></div>
+            <div class="editor-footer"><span id="validationText"><span class="ok-dot"></span> Regelstruktur ist gültig</span><button class="btn primary" id="previewBtn">Regelübersicht aktualisieren →</button></div>
+          </div>
+          <div class="indicator-card">
+            <div class="section-head compact"><div><div class="eyebrow">BAUSTEINE</div><h3>Indikatoren in dieser Strategie</h3></div><button class="btn small ghost" id="addIndicator">＋ Indikator hinzufügen</button></div>
+            <p class="muted">Jede Instanz besitzt eigene Parameter, Quelle und Zeitintervall. Derselbe Indikator kann mehrfach verwendet werden.</p>
+            <div id="indicatorList" class="indicator-list"></div>
+          </div>
+        </div>
+        <aside class="right-rail">
+          <div class="summary-card"><div class="rail-head"><span>STRATEGIE-ÜBERBLICK</span><span class="live-dot"></span></div><div class="summary-name" id="summaryName">Meine RSI Trendstrategie</div><div class="summary-market" id="summaryMarket">SOLUSDT <span>·</span> 15m</div><div class="summary-divider"></div><div class="summary-row"><span>Indikator-Instanzen</span><b id="summaryIndicators">3</b></div><div class="summary-row"><span>Regelbedingungen</span><b id="summaryConditions">5</b></div><div class="summary-row"><span>Regelbereiche</span><b>4 / 4</b></div><div class="summary-divider"></div><div class="summary-note"><span>ⓘ</span> Dies ist ein visueller Prototyp. Es werden keine echten Handelssignale erzeugt.</div></div>
+          <div class="flow-card"><div class="rail-head">LOGIK-VORSCHAU <span class="preview-tag">LIVE</span></div><div id="logicPreview" class="logic-preview"></div></div>
+          <div class="next-card"><div class="next-icon">✦</div><b>Nächster Entwicklungsschritt</b><p>Verbindung mit der gemeinsamen LEO-Core-Condition-Engine und dem Indikator-Registry.</p><span>CORE-INTEGRATION · SPÄTER</span></div>
+        </aside>
+      </section>
+      <footer class="footer">LEO V2 · STRATEGIE-BUILDER PROTOTYP <span>Eigenständiger Entwurf · Keine Verbindung zu Live-Trading</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="./app.js"></script>
+</body></html>
