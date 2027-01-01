@@ -37,6 +37,19 @@ Der Core stellt die gemeinsamen fachlichen Datenmodelle, Regeln und Services fü
 7. Eine gespeicherte Strategieversion ist unveränderlich. Änderungen erzeugen eine neue Version.
 8. Backtest, Analyse und Depot beziehen sich auf dieselbe Strategie-Definition und dokumentieren die verwendete Version.
 
+## Bestätigte Strategie-Regelarchitektur: Hybridmodell
+
+Für den Strategie-Builder ist Option C bestätigt: Eine Strategie besitzt vier fachlich getrennte Regelbereiche: BUY/Entry, SELL/Exit, Stop-Loss und Take-Profit.
+
+- Jeder Bereich besitzt eine eigene Root-ConditionGroup.
+- Innerhalb jeder Root-Gruppe sind rekursiv verschachtelte AND-/OR-Gruppen und Bedingungen möglich.
+- Alle Bereiche verwenden denselben Core-Condition-Vertrag, dieselben Vergleichsoperatoren und dieselbe Validierung/Serialisierung.
+- BUY/SELL und positionsabhängige Risikoauslöser werden über gemeinsame Core-Auswertungs- und Signalverträge integriert; die fachlichen Bereiche bleiben im Modell getrennt.
+- Stop-Loss und Take-Profit benötigen einen expliziten Positions-/Marktkontext. Ihre genaue Regelrepräsentation wird im Core-Design festgelegt.
+- Gleichzeitige Exit-Auslöser müssen deterministisch zu höchstens einer Exit-Ausführung führen. Priorität und Intrabar-Verhalten sind vor der Implementierung festzulegen.
+
+Dies ist eine bestätigte Architekturentscheidung, noch kein implementierter Vertrag. Das bestehende StrategyDefinition-Modell mit entry/exit ist vor einer Änderung zu auditieren und kompatibel zu migrieren. Ein vorgeschlagenes risk-Objekt mit optionalen stopLoss-/takeProfit-Regeln ist noch Entwurf.
+
 ## Strategiebibliothek
 
 Die Strategiebibliothek ist eine zentrale Core-Fähigkeit, kein separates Modul mit eigener Geschäftslogik und keine bloße Builder-Funktion.
@@ -56,7 +69,7 @@ Die Strategiebibliothek ist eine zentrale Core-Fähigkeit, kein separates Modul 
 | Indikator-Registry / Indikatordefinitionen | Teilweise vorhanden | 14 Indikatoren im Indikator-Labor verfügbar; Core-Verträge prüfen |
 | Vollständige Indikator-Konfiguration | Teilweise vorhanden | Parameter, Quelle, Zeitintervall und Ausgabeserien müssen einheitlich vertraglich abgebildet werden |
 | Mehrfachinstanzen desselben Indikators | Anforderung bestätigt | Eindeutige Instanz-ID plus eigene Konfiguration |
-| Condition Engine | Offen | Verschachtelte AND-/OR-Gruppen |
+| Condition Engine | Offen | Rekursive AND-/OR-Gruppen für alle vier Regelbereiche |
 | Signal Engine | Offen | Gemeinsame, deterministische Auswertung |
 | Strategiebibliothek | Offen | Zentrale Core-Fähigkeit, local-first |
 | Unveränderliche Strategieversionen | Architekturentscheidung bestätigt | Umsetzung noch offen |
