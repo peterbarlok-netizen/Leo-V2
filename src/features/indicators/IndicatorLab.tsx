@@ -25,7 +25,8 @@ export function IndicatorLab() {
   const [interval, setInterval] = useState<Interval>("1h");
   const [candles, setCandles] = useState<Candle[]>([]);
   const [indicator, setIndicator] = useState<IndicatorId>("stochRsi");
-  const [parameters, setParameters] = useState<IndicatorParameters>(defaults.stochRsi);\n  const [drafts, setDrafts] = useState<Partial<Record<keyof IndicatorParameters, string>>>({});
+  const [parameters, setParameters] = useState<IndicatorParameters>(defaults.stochRsi);
+  const [drafts, setDrafts] = useState<Partial<Record<keyof IndicatorParameters, string>>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const priceHost = useRef<HTMLDivElement>(null);
