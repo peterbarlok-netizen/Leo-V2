@@ -23,6 +23,7 @@ const colors = ["#e6ad45", "#48b7e8", "#c18af2", "#65c995"];
 const SETTINGS_KEY = "leo-v2.indicator-lab.settings";
 type PriceSource = "open" | "high" | "low" | "close" | "hl2" | "hlc3" | "ohlc4" | "hlcc4" | "volume";
 type SettingsTab = "inputs" | "style" | "visibility";
+type LineStyle = { color: string; width: 1 | 2 | 3 | 4 };
 const sources: {value:PriceSource;label:string}[] = [
 {value:"open",label:"Eröffnungspreis"},{value:"high",label:"Hoch"},{value:"low",label:"Tief"},{value:"close",label:"Schließungspreis"},{value:"volume",label:"Volumen"},{value:"hl2",label:"(H + L) / 2"},{value:"hlc3",label:"(H + L + C) / 3"},{value:"ohlc4",label:"(O + H + L + C) / 4"},{value:"hlcc4",label:"(H + L + C + C) / 4"}];
 const intervalOptions: { value: Interval; label: string; source: string; factor: number }[] = [
@@ -52,11 +53,11 @@ const isIndicatorId = (value: unknown): value is IndicatorId =>
   typeof value === "string" && Object.prototype.hasOwnProperty.call(defaults, value);
 
 function loadLabSettings() {
-  const fallback = { market: "SOLUSDT" as Market, interval: "1h" as Interval, indicator: "stochRsi" as IndicatorId, parameters: defaults.stochRsi, source: "close" as PriceSource, smoothMethod: "SMA" as const, smoothLength: 14, overbought: 70, oversold: 30, lineColor: "#e6ad45", lineWidth: 2, showMain: true, showSecondary: true, visibleIntervals: intervalOptions.map(o=>o.value) };
+  const fallback = { market: "SOLUSDT" as Market, interval: "1h" as Interval, indicator: "stochRsi" as IndicatorId, parameters: defaults.stochRsi, source: "close" as PriceSource, smoothMethod: "SMA" as const, smoothLength: 14, overbought: 70, oversold: 30, lineColor: "#e6ad45", lineWidth: 2, lineStyles: {}, showMain: true, showSecondary: true, visibleIntervals: intervalOptions.map(o=>o.value) };
   try {
     const raw = window.localStorage.getItem(SETTINGS_KEY);
     if (!raw) return fallback;
-    const saved = JSON.parse(raw) as { market?: unknown; interval?: unknown; indicator?: unknown; parameters?: unknown; source?: unknown; smoothMethod?: unknown; smoothLength?: unknown; overbought?: unknown; oversold?: unknown; lineColor?: unknown; lineWidth?: unknown; showMain?: unknown; showSecondary?: unknown; visibleIntervals?: unknown };
+    const saved = JSON.parse(raw) as { market?: unknown; interval?: unknown; indicator?: unknown; parameters?: unknown; source?: unknown; smoothMethod?: unknown; smoothLength?: unknown; overbought?: unknown; oversold?: unknown; lineColor?: unknown; lineWidth?: unknown; lineStyles?: unknown; showMain?: unknown; showSecondary?: unknown; visibleIntervals?: unknown };
     const market = saved.market === "BTCUSDT" || saved.market === "ETHUSDT" || saved.market === "SOLUSDT" ? saved.market : fallback.market;
     const interval = (intervalOptions.some(option => option.value === saved.interval) ? saved.interval : fallback.interval) as Interval;
     const indicator = isIndicatorId(saved.indicator) ? saved.indicator : fallback.indicator;
@@ -66,7 +67,7 @@ function loadLabSettings() {
       const value = rawParameters[key];
       if (typeof value === "number" && Number.isFinite(value)) parameters[key] = value;
     }
-    return { market, interval, indicator, parameters, source: sources.some(s=>s.value===saved.source)?saved.source as PriceSource:"close", smoothMethod:saved.smoothMethod==="EMA"?"EMA" as const:"SMA" as const, smoothLength:typeof saved.smoothLength==="number"?saved.smoothLength:14, overbought:typeof saved.overbought==="number"?saved.overbought:70, oversold:typeof saved.oversold==="number"?saved.oversold:30, lineColor:typeof saved.lineColor==="string"?saved.lineColor:"#e6ad45", lineWidth:typeof saved.lineWidth==="number"?saved.lineWidth:2, showMain:saved.showMain!==false, showSecondary:saved.showSecondary!==false, visibleIntervals:Array.isArray(saved.visibleIntervals)?saved.visibleIntervals.filter((v):v is Interval=>intervalOptions.some(o=>o.value===v)):intervalOptions.map(o=>o.value) };
+    return { market, interval, indicator, parameters, source: sources.some(s=>s.value===saved.source)?saved.source as PriceSource:"close", smoothMethod:saved.smoothMethod==="EMA"?"EMA" as const:"SMA" as const, smoothLength:typeof saved.smoothLength==="number"?saved.smoothLength:14, overbought:typeof saved.overbought==="number"?saved.overbought:70, oversold:typeof saved.oversold==="number"?saved.oversold:30, lineColor:typeof saved.lineColor==="string"?saved.lineColor:"#e6ad45", lineWidth:typeof saved.lineWidth==="number"?saved.lineWidth:2, lineStyles:saved.lineStyles&&typeof saved.lineStyles==="object"?saved.lineStyles as Record<string,LineStyle>:{}, showMain:saved.showMain!==false, showSecondary:saved.showSecondary!==false, visibleIntervals:Array.isArray(saved.visibleIntervals)?saved.visibleIntervals.filter((v):v is Interval=>intervalOptions.some(o=>o.value===v)):intervalOptions.map(o=>o.value) };
   } catch {
     return fallback;
   }
@@ -85,6 +86,7 @@ export function IndicatorLab() {
   const [oversold,setOversold]=useState(initialSettings.oversold);
   const [lineColor,setLineColor]=useState(initialSettings.lineColor);
   const [lineWidth,setLineWidth]=useState(initialSettings.lineWidth);
+  const [lineStyles,setLineStyles]=useState<Record<string,LineStyle>>(initialSettings.lineStyles);
   const [showMain,setShowMain]=useState(initialSettings.showMain);
   const [showSecondary,setShowSecondary]=useState(initialSettings.showSecondary);
   const [visibleIntervals,setVisibleIntervals]=useState<Interval[]>(initialSettings.visibleIntervals);
@@ -155,19 +157,19 @@ export function IndicatorLab() {
     });
     candleSeries.setData(candles.map((c) => ({ time: c.time as Time, open: c.open, high: c.high, low: c.low, close: c.close })));
 
-    const addPriceLine = (values: readonly (number | null)[], color: string, title: string) => {
-      const series = priceChart.addSeries(LineSeries, { color, lineWidth: 2, title, priceLineVisible: false, lastValueVisible: true });
+    const addPriceLine = (values: readonly (number | null)[], color: string, title: string, width: LineStyle["width"]) => {
+      const series = priceChart.addSeries(LineSeries, { color, lineWidth: width, title, priceLineVisible: false, lastValueVisible: true });
       series.setData(values.flatMap((v, i) => v === null ? [] : [{ time: candles[i].time as Time, value: v }]));
     };
     if (indicator === "sma" || indicator === "ema" || indicator === "bollinger" || indicator === "vwap") {
-      addPriceLine(output.values, colors[0], labels[indicator]);
-      Object.entries(output.series ?? {}).forEach(([name, values], i) => addPriceLine(values, colors[(i + 1) % colors.length], name));
+      addPriceLine(output.values, getLineStyle(0).color, labels[indicator], getLineStyle(0).width);
+      Object.entries(output.series ?? {}).forEach(([name, values], i) => addPriceLine(values, getLineStyle(i + 1).color, name, getLineStyle(i + 1).width));
     }
 
     const inScope = visibleIntervals.includes(interval);
     const lines = [{ name: labels[indicator], values: output.values }, ...Object.entries(output.series ?? {}).map(([name, values]) => ({ name, values }))];
     const oscillatorSeries = lines.map((line, index) => {
-      const series = oscillatorChart.addSeries(LineSeries, { color: index === 0 ? lineColor : colors[index % colors.length], lineWidth: index === 0 ? lineWidth as 1|2|3|4 : 2, title: line.name, priceLineVisible: false, visible: inScope && (index === 0 ? showMain : showSecondary) });
+      const series = oscillatorChart.addSeries(LineSeries, { color: getLineStyle(index).color, lineWidth: getLineStyle(index).width, title: line.name, priceLineVisible: false, visible: inScope && (index === 0 ? showMain : showSecondary) });
       series.setData(line.values.flatMap((v, i) => v === null ? [] : [{ time: candles[i].time as Time, value: v }]));
       return { series, values: line.values };
     });
@@ -234,6 +236,9 @@ export function IndicatorLab() {
     };
   }, [candles, indicator, output, visibleIntervals, interval, lineColor, lineWidth, showMain, showSecondary, oversold, overbought]);
 
+  const styleLineDefinitions = [{ key: "line-0", name: labels[indicator] }, ...Object.keys(output?.series ?? {}).map((name, index) => ({ key: `line-${index + 1}`, name }))];
+  const getLineStyle = (index: number): LineStyle => lineStyles[`line-${index}`] ?? { color: index === 0 ? lineColor : colors[index % colors.length], width: (index === 0 ? lineWidth : 2) as LineStyle["width"] };
+  const updateLineStyle = (key: string, patch: Partial<LineStyle>) => setLineStyles(old => ({ ...old, [key]: { ...(old[key] ?? { color: key === "line-0" ? lineColor : colors[Number(key.split("-")[1]) % colors.length], width: key === "line-0" ? lineWidth as LineStyle["width"] : 2 as LineStyle["width"] }), ...patch } }));
   const latest = output?.values[output.values.length - 1] ?? null;
   const setParam = (key: keyof IndicatorParameters, value: string) => {
     const n = Number(value); if (!Number.isFinite(n)) return;
@@ -262,8 +267,7 @@ export function IndicatorLab() {
       <button type="button" className={settingsTab==="visibility"?"active":""} onClick={()=>setSettingsTab("visibility")}>Sichtbarkeit</button>
     </div>
     {settingsTab==="style" && <div className="lab-toolbar">
-      <label className="lab-field">Linienfarbe<input type="color" value={lineColor} onChange={e=>setLineColor(e.target.value)}/></label>
-      <label className="lab-field">Linienstärke<select value={lineWidth} onChange={e=>setLineWidth(Number(e.target.value))}><option value="1">Dünn</option><option value="2">Normal</option><option value="3">Dick</option><option value="4">Sehr dick</option></select></label>
+      <div className="lab-line-style-list">{styleLineDefinitions.map((line,index)=>{const style=getLineStyle(index);return <div className="lab-line-style-row" key={line.key}><strong>{line.name}</strong><label className="lab-field">Linienfarbe<input aria-label={`${line.name} Linienfarbe`} type="color" value={style.color} onChange={e=>updateLineStyle(line.key,{color:e.target.value})}/></label><label className="lab-field">Linienstärke<select aria-label={`${line.name} Linienstärke`} value={style.width} onChange={e=>updateLineStyle(line.key,{width:Number(e.target.value) as LineStyle["width"]})}><option value="1">Dünn</option><option value="2">Normal</option><option value="3">Dick</option><option value="4">Sehr dick</option></select></label></div>;})}</div>
       <label className="lab-check"><input type="checkbox" checked={showMain} onChange={e=>setShowMain(e.target.checked)}/>Hauptlinie anzeigen</label>
       <label className="lab-check"><input type="checkbox" checked={showSecondary} onChange={e=>setShowSecondary(e.target.checked)}/>Zusatzlinien anzeigen</label>
     </div>}
