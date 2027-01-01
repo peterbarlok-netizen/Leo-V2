@@ -1,0 +1,50 @@
+const areas={
+ buy:{title:"Kaufregeln",kicker:"ENTRY CONDITIONS",description:"Alle Bedingungen müssen erfüllt sein, damit ein Kaufsignal entsteht.",label:"BUY"},
+ sell:{title:"Verkaufsregeln",kicker:"EXIT CONDITIONS",description:"Definiere, wann eine offene Position geschlossen werden soll.",label:"SELL"},
+ stop:{title:"Stop-Loss",kicker:"RISK PROTECTION",description:"Schutzregeln, die nur bei einer offenen Position ausgewertet werden.",label:"STOP-LOSS"},
+ take:{title:"Take-Profit",kicker:"PROFIT TARGET",description:"Regeln zum Sichern von Gewinnen bei einer offenen Position.",label:"TAKE-PROFIT"}
+};
+let activeArea="buy", nextId=10;
+const indicators=[
+{id:"rsi1",name:"RSI",detail:"Periode 14 · Close · 15m",badge:"RSI-Wert",symbol:"RS"},
+{id:"ema20",name:"EMA",detail:"Periode 20 · Close · 15m",badge:"EMA-Linie",symbol:"E"},
+{id:"ema50",name:"EMA",detail:"Periode 50 · Close · 15m",badge:"EMA-Linie",symbol:"E"}
+];
+const state={
+ buy:{operator:"and",items:[{id:1,type:"condition",left:"RSI (14) · 15m",op:"crossesAbove",right:"RSI-Glättung (SMA 14)"},{id:2,type:"condition",left:"EMA (20) · 15m",op:"greaterThan",right:"EMA (50) · 15m"}]},
+ sell:{operator:"and",items:[{id:3,type:"condition",left:"RSI (14) · 15m",op:"crossesBelow",right:"RSI-Glättung (SMA 14)"}]},
+ stop:{operator:"and",items:[{id:4,type:"condition",left:"Kurs seit Einstieg",op:"lessThan",right:"−2.5 %"}]},
+ take:{operator:"and",items:[{id:5,type:"condition",left:"Kurs seit Einstieg",op:"greaterThan",right:"+5 %"}]}
+};
+const options=["RSI (14) · 15m","RSI-Glättung (SMA 14)","EMA (20) · 15m","EMA (50) · 15m","MACD · 1h","MACD Signal · 1h","Bollinger Upper · 15m","Bollinger Middle · 15m","Bollinger Lower · 15m","ATR (14) · 15m","Kurs seit Einstieg","Aktueller Kurs"];
+const operators=[["greaterThan","größer als"],["greaterThanOrEqual","größer/gleich"],["lessThan","kleiner als"],["lessThanOrEqual","kleiner/gleich"],["equals","gleich"],["crossesAbove","kreuzt nach oben"],["crossesBelow","kreuzt nach unten"]];
+const $=id=>document.getElementById(id);
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function conditionMarkup(item,index,nested=false){return `<div class="condition-row" data-id="${item.id}"><span class="node-index">${index+1}</span><div class="condition-controls"><select data-key="left">${options.map(o=>`<option ${o===item.left?"selected":""}>${o}</option>`).join("")}</select><select data-key="op">${operators.map(([v,l])=>`<option value="${v}" ${v===item.op?"selected":""}>${l}</option>`).join("")}</select><select data-key="right">${options.map(o=>`<option ${o===item.right?"selected":""}>${o}</option>`).join("")}<option value="custom" ${item.right==="custom"?"selected":""}>Fester Wert …</option></select></div><button class="remove-btn" data-remove="${item.id}" title="Entfernen">×</button></div>`;}
+function groupMarkup(item,index){return `<div class="nested-group" data-group="${item.id}"><div class="nested-head"><b>↳ UNTERGRUPPE</b><div class="segmented"><button data-group-op="and" class="${item.operator==="and"?"selected":""}">UND</button><button data-group-op="or" class="${item.operator==="or"?"selected":""}">ODER</button></div><button class="remove-btn" data-remove="${item.id}">×</button></div><div class="nested-items">${item.items.map((x,i)=>x.type==="group"?groupMarkup(x,i):conditionMarkup(x,i,true)).join("")}</div><button class="nested-add" data-add-nested="${item.id}">＋ Bedingung in dieser Gruppe</button></div>`;}
+function render(){const data=state[activeArea];$("areaTitle").textContent=areas[activeArea].title;$("areaKicker").textContent=areas[activeArea].kicker;$("areaDescription").textContent=areas[activeArea].description;$("conditionTree").innerHTML=data.items.map((x,i)=>x.type==="group"?groupMarkup(x,i):conditionMarkup(x,i)).join("")||'<div class="muted">Noch keine Bedingungen. Füge eine Bedingung hinzu.</div>';
+document.querySelectorAll(".rule-tab").forEach(t=>t.classList.toggle("active",t.dataset.area===activeArea));
+document.querySelectorAll(".segmented button[data-operator]").forEach(b=>b.classList.toggle("selected",b.dataset.operator===data.operator));
+for(const key of Object.keys(state)){$("count-"+key).textContent=countConditions(state[key].items);}
+$("indicatorList").innerHTML=indicators.map(i=>`<div class="indicator-item"><div class="indicator-icon">${i.symbol}</div><div><b>${i.name} <span style="color:#76869a;font-weight:400">· ${i.id}</span></b><small>${i.detail}</small></div><span class="indicator-badge">${i.badge}</span><button class="remove-btn" data-indicator-remove="${i.id}">×</button></div>`).join("");
+const name=$("strategyName").value||"Unbenannte Strategie";$("summaryName").textContent=name;$("summaryMarket").innerHTML=escapeHtml($("market").value)+' <span>·</span> '+escapeHtml($("timeframe").value);$("summaryIndicators").textContent=indicators.length;$("summaryConditions").textContent=Object.values(state).reduce((a,v)=>a+countConditions(v.items),0);$("logicPreview").innerHTML=Object.entries(state).map(([k,v])=>`<div class="preview-area"><div class="preview-area-head"><span>${areas[k].label}</span><span>${v.operator.toUpperCase()} · ${countConditions(v.items)} REGELN</span></div>${previewItems(v.items)}</div>`).join("");}
+function countConditions(items){return items.reduce((n,x)=>n+(x.type==="group"?countConditions(x.items):1),0);}
+function previewItems(items){return items.map(x=>x.type==="group"?`<div class="preview-line">(${x.operator.toUpperCase()} · ${countConditions(x.items)} Elemente)</div>`:`<div class="preview-line">${escapeHtml(x.left)} ${operators.find(o=>o[0]===x.op)?.[1]||x.op} ${escapeHtml(x.right)}</div>`).join("");}
+function addCondition(target=state[activeArea].items){target.push({id:nextId++,type:"condition",left:options[0],op:"greaterThan",right:options[2]});render();}
+function findItem(items,id){for(let i=0;i<items.length;i++){if(String(items[i].id)===String(id))return {items,index:i,item:items[i]};if(items[i].type==="group"){const found=findItem(items[i].items,id);if(found)return found;}}return null;}
+function showToast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200);}
+$("ruleTabs").addEventListener("click",e=>{const t=e.target.closest("[data-area]");if(t){activeArea=t.dataset.area;render();}});
+document.querySelector(".group-toolbar").addEventListener("click",e=>{const b=e.target.closest("[data-operator]");if(b){state[activeArea].operator=b.dataset.operator;render();}});
+$("conditionTree").addEventListener("change",e=>{const row=e.target.closest("[data-id]");if(!row)return;const found=findItem(state[activeArea].items,row.dataset.id);if(!found)return;const key=e.target.dataset.key;if(!key)return;if(key==="right"&&e.target.value==="custom"){const v=prompt("Festwert eingeben (z. B. 30 oder 2.5%):","30");if(v===null){render();return;}found.item.right=v;}else found.item[key]=e.target.value;render();});
+$("conditionTree").addEventListener("click",e=>{const remove=e.target.closest("[data-remove]");if(remove){const found=findItem(state[activeArea].items,remove.dataset.remove);if(found){found.items.splice(found.index,1);render();}return;}const nested=e.target.closest("[data-add-nested]");if(nested){const f=findItem(state[activeArea].items,nested.dataset.addNested);if(f)addCondition(f.item.items);return;}const op=e.target.closest("[data-group-op]");if(op){const group=e.target.closest("[data-group]");const f=findItem(state[activeArea].items,group.dataset.group);if(f){f.item.operator=op.dataset.groupOp;render();}}});
+$("addCondition").onclick=()=>addCondition();
+$("addGroup").onclick=()=>{state[activeArea].items.push({id:nextId++,type:"group",operator:"or",items:[{id:nextId++,type:"condition",left:options[0],op:"lessThan",right:options[1]}]});render();};
+$("addIndicator").onclick=()=>{const choices=["RSI","EMA","SMA","MACD","Bollinger Bands","ATR","Stochastic RSI","ADX","VWAP","OBV","MFI","ROC"];const picked=prompt("Welchen Indikator hinzufügen?\n"+choices.join(", "),"RSI");if(!picked)return;const p=picked.trim();if(!p)return;indicators.push({id:"ind"+nextId++,name:p,detail:"Periode 14 · Close · 15m",badge:"Primärwert",symbol:p.slice(0,2).toUpperCase()});render();showToast(p+" als Instanz hinzugefügt");};
+$("indicatorList").addEventListener("click",e=>{const b=e.target.closest("[data-indicator-remove]");if(b){const i=indicators.findIndex(x=>x.id===b.dataset.indicatorRemove);if(i>=0){indicators.splice(i,1);render();}}});
+$("strategyName").addEventListener("input",render);$("market").addEventListener("change",render);$("timeframe").addEventListener("change",render);
+function serialise(){return {prototype:"LEO Strategy Builder Concept 0.1",schemaVersion:1,metadata:{name:$("strategyName").value,market:$("market").value,timeframe:$("timeframe").value},indicators:[...indicators],rules:JSON.parse(JSON.stringify(state)),note:"Prototype only. Not connected to LEO Core and does not generate live trading signals."};}
+$("saveBtn").onclick=()=>{localStorage.setItem("leo-strategy-builder-draft",JSON.stringify(serialise()));showToast("Entwurf lokal gespeichert");};
+$("exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify(serialise(),null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="leo-strategy-draft.json";a.click();URL.revokeObjectURL(url);showToast("JSON-Export erstellt");};
+$("previewBtn").onclick=()=>{render();showToast("Regelübersicht aktualisiert");};
+try{const saved=JSON.parse(localStorage.getItem("leo-strategy-builder-draft"));if(saved){if(saved.metadata){$("strategyName").value=saved.metadata.name||$("strategyName").value;$("market").value=saved.metadata.market||"SOLUSDT";$("timeframe").value=saved.metadata.timeframe||"15m";}if(saved.rules){for(const k of Object.keys(state))if(saved.rules[k])state[k]=saved.rules[k];}if(Array.isArray(saved.indicators)){indicators.splice(0,indicators.length,...saved.indicators);} }}catch{}
+render();
