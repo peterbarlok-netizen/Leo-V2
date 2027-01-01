@@ -31,3 +31,11 @@ jobs:
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+      - name: Verify published site
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          echo "Checking GitHub Pages at $PAGE_URL"
+          curl --fail --silent --show-error --location --retry 12 --retry-all-errors --retry-delay 5 "$PAGE_URL" -o /tmp/leo-index.html
+          grep -q '<div id="root"></div>' /tmp/leo-index.html
+          echo "GitHub Pages returned the LEO app shell successfully."
