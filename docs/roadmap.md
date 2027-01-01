@@ -13,7 +13,7 @@ LEO v2 verwendet ausschließlich reguläre Versionsnummern im Format **v2.Phase.
 - Beim Wechsel in eine neue Phase wird die dritte Zahl auf 1 zurückgesetzt.
 - Keine Alpha-, Beta- oder RC-Zusätze.
 
-Aktuelle Version: **v2.2.13** (Phase 2 – Indikator-Engine).
+Aktuelle Version: **v2.2.14** (Phase 2 – Indikator-Engine).
 
 ## Änderungsprotokoll
 
@@ -24,9 +24,9 @@ Aktuelle Version: **v2.2.13** (Phase 2 – Indikator-Engine).
 - **v2.2.10:** Deployment-Prüfung der veröffentlichten Startseite ergänzt und `.nojekyll` ausgeliefert.
 - **v2.2.11:** SPA-Fallback für direkte Aufrufe von React-Unterseiten ergänzt.
 - **v2.2.12:** Markt, Zeitraum, Indikator und Parameter werden im Indikator-Labor lokal gespeichert und nach dem Neuladen wiederhergestellt.
-- **v2.2.13:** Zusätzliche Zeitintervalle, TradingView-inspirierte Eingaben-/Stil-/Sichtbarkeit-Reiter und erweiterte Indikatoreinstellungen ergänzt.
+- **v2.2.14:** Zusätzliche Zeitintervalle, TradingView-inspirierte Eingaben-/Stil-/Sichtbarkeit-Reiter und erweiterte Indikatoreinstellungen ergänzt.
 
-## Gesamtstatus
+- **v2.2.14:** Quelle-Auswahl unter Indikator-Auswahl verschoben; dynamische, detaillierte Erklärungen für alle 14 Indikatoren unterhalb der Charts ergänzt.\n\n## Gesamtstatus
 
 | Bereich | Status | Ergebnis / nächster Schritt |
 |---|---|---|
