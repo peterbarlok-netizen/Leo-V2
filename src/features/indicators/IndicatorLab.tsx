@@ -84,8 +84,8 @@ export function IndicatorLab() {
   const [smoothLength,setSmoothLength]=useState(initialSettings.smoothLength);
   const [overbought,setOverbought]=useState(initialSettings.overbought);
   const [oversold,setOversold]=useState(initialSettings.oversold);
-  const [lineColor,setLineColor]=useState(initialSettings.lineColor);
-  const [lineWidth,setLineWidth]=useState(initialSettings.lineWidth);
+  const [lineColor]=useState(initialSettings.lineColor);
+  const [lineWidth]=useState(initialSettings.lineWidth);
   const [lineStyles,setLineStyles]=useState<Record<string,LineStyle>>(initialSettings.lineStyles as Record<string,LineStyle>);
   const [showMain,setShowMain]=useState(initialSettings.showMain);
   const [showSecondary,setShowSecondary]=useState(initialSettings.showSecondary);
