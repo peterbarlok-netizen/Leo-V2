@@ -26,7 +26,8 @@ Aktuelle Version: **v2.2.14** (Phase 2 – Indikator-Engine).
 - **v2.2.12:** Markt, Zeitraum, Indikator und Parameter werden im Indikator-Labor lokal gespeichert und nach dem Neuladen wiederhergestellt.
 - **v2.2.14:** Zusätzliche Zeitintervalle, TradingView-inspirierte Eingaben-/Stil-/Sichtbarkeit-Reiter und erweiterte Indikatoreinstellungen ergänzt.
 
-- **v2.2.14:** Quelle-Auswahl unter Indikator-Auswahl verschoben; dynamische, detaillierte Erklärungen für alle 14 Indikatoren unterhalb der Charts ergänzt.\n\n## Gesamtstatus
+- **v2.2.14:** Quelle-Auswahl unter Indikator-Auswahl verschoben; dynamische, detaillierte Erklärungen für alle 14 Indikatoren unterhalb der Charts ergänzt.
+- **v2.2.15:** Stil-Einstellungen im Indikator-Labor auf jede einzelne Indikatorlinie erweitert. Jede Linie besitzt eigene Farbe und Linienstärke; Einstellungen werden lokal gespeichert und in Kurs- sowie Oszillator-Chart angewendet.\n\n## Gesamtstatus
 
 | Bereich | Status | Ergebnis / nächster Schritt |
 |---|---|---|
