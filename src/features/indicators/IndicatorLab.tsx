@@ -255,9 +255,22 @@ export function IndicatorLab() {
     <p className="eyebrow">LEO V2 · MARKTANALYSE</p>
     <h2>Indikator-Labor</h2>
     <p className="muted">Echte Binance-Kerzen statt künstlicher Testwerte. Wähle Markt, Zeitintervall und Indikator und beobachte die Linien direkt im Chart.</p>
+    <div className="lab-settings-tabs" role="tablist" aria-label="Indikator-Einstellungen">
+      <button type="button" className={settingsTab==="inputs"?"active":""} onClick={()=>setSettingsTab("inputs")}>Eingaben</button>
+      <button type="button" className={settingsTab==="style"?"active":""} onClick={()=>setSettingsTab("style")}>Stil</button>
+      <button type="button" className={settingsTab==="visibility"?"active":""} onClick={()=>setSettingsTab("visibility")}>Sichtbarkeit</button>
+    </div>
+    {settingsTab==="style" && <div className="lab-toolbar">
+      <label className="lab-field">Linienfarbe<input type="color" value={lineColor} onChange={e=>setLineColor(e.target.value)}/></label>
+      <label className="lab-field">Linienstärke<select value={lineWidth} onChange={e=>setLineWidth(Number(e.target.value))}><option value="1">Dünn</option><option value="2">Normal</option><option value="3">Dick</option><option value="4">Sehr dick</option></select></label>
+      <label className="lab-check"><input type="checkbox" checked={showMain} onChange={e=>setShowMain(e.target.checked)}/>Hauptlinie anzeigen</label>
+      <label className="lab-check"><input type="checkbox" checked={showSecondary} onChange={e=>setShowSecondary(e.target.checked)}/>Zusatzlinien anzeigen</label>
+    </div>}
+    {settingsTab==="visibility" && <div className="lab-visibility"><p className="muted">Zeiträume, in denen der Indikator sichtbar sein soll.</p><div className="lab-visibility-grid">{intervalOptions.map(o=><label className="lab-check" key={o.value}><input type="checkbox" checked={visibleIntervals.includes(o.value)} onChange={e=>setVisibleIntervals(old=>e.target.checked?[...old,o.value]:old.filter(v=>v!==o.value))}/>{o.label}</label>)}</div></div>}
     {settingsTab==="inputs" && <div className="lab-toolbar">
       <label className="lab-field">Markt<select value={market} onChange={(e) => setMarket(e.target.value as Market)}><option value="SOLUSDT">SOL / USDT</option><option value="BTCUSDT">BTC / USDT</option><option value="ETHUSDT">ETH / USDT</option></select></label>
       <label className="lab-field">Zeitraum<select value={interval} onChange={(e) => setInterval(e.target.value as Interval)}>{intervalOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
+      <label className="lab-field">Quelle<select value={source} onChange={e=>setSource(e.target.value as PriceSource)}>{sources.map(s=><option key={s.value} value={s.value}>{s.label}</option>)}</select></label>
       <label className="lab-field">Indikator<select value={indicator} onChange={(e) => { const id = e.target.value as IndicatorId; setIndicator(id); setParameters(defaults[id]); setDrafts({}); }}>{Object.entries(labels).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>
       {indicator === "rsi" && <>
         <label className="lab-field">Glättung<select value={smoothMethod} onChange={e=>setSmoothMethod(e.target.value as "SMA"|"EMA")}><option value="SMA">SMA</option><option value="EMA">EMA</option></select></label>
