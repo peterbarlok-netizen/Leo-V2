@@ -59,53 +59,105 @@ export function IndicatorLab() {
   }, [candles, indicator, parameters]);
 
   useEffect(() => {
-    if (!priceHost.current || !candles.length || !output) return;
-    const chart = createChart(priceHost.current, {
+    if (!priceHost.current || !oscillatorHost.current || !candles.length || !output) return;
+
+    const priceChart = createChart(priceHost.current, {
       width: priceHost.current.clientWidth, height: 330,
       layout: { background: { color: "#111923" }, textColor: "#aab7c5", attributionLogo: false },
       grid: { vertLines: { color: "#202c38" }, horzLines: { color: "#202c38" } },
       rightPriceScale: { borderColor: "#334150" }, timeScale: { borderColor: "#334150", timeVisible: true, secondsVisible: false },
-      crosshair: { vertLine: { color: "#78899a" }, horzLine: { color: "#78899a" } }
+      crosshair: { vertLine: { color: "#78899a", width: 1 }, horzLine: { color: "#78899a" } }
     });
-    const candleSeries = chart.addSeries(CandlestickSeries, {
+    const oscillatorChart = createChart(oscillatorHost.current, {
+      width: oscillatorHost.current.clientWidth, height: 190,
+      layout: { background: { color: "#111923" }, textColor: "#aab7c5", attributionLogo: false },
+      grid: { vertLines: { color: "#202c38" }, horzLines: { color: "#202c38" } },
+      rightPriceScale: { borderColor: "#334150" }, timeScale: { borderColor: "#334150", timeVisible: true, secondsVisible: false },
+      crosshair: { vertLine: { color: "#78899a", width: 1 }, horzLine: { color: "#78899a" } }
+    });
+
+    const candleSeries = priceChart.addSeries(CandlestickSeries, {
       upColor: "#22b889", downColor: "#e35d68", borderUpColor: "#22b889", borderDownColor: "#e35d68",
       wickUpColor: "#22b889", wickDownColor: "#e35d68"
     });
     candleSeries.setData(candles.map((c) => ({ time: c.time as Time, open: c.open, high: c.high, low: c.low, close: c.close })));
-    const addLine = (values: readonly (number | null)[], color: string, title: string) => {
-      const series = chart.addSeries(LineSeries, { color, lineWidth: 2, title, priceLineVisible: false, lastValueVisible: true });
+
+    const addPriceLine = (values: readonly (number | null)[], color: string, title: string) => {
+      const series = priceChart.addSeries(LineSeries, { color, lineWidth: 2, title, priceLineVisible: false, lastValueVisible: true });
       series.setData(values.flatMap((v, i) => v === null ? [] : [{ time: candles[i].time as Time, value: v }]));
     };
     if (indicator === "sma" || indicator === "ema" || indicator === "bollinger" || indicator === "vwap") {
-      addLine(output.values, colors[0], labels[indicator]);
-      Object.entries(output.series ?? {}).forEach(([name, values], i) => addLine(values, colors[(i + 1) % colors.length], name));
+      addPriceLine(output.values, colors[0], labels[indicator]);
+      Object.entries(output.series ?? {}).forEach(([name, values], i) => addPriceLine(values, colors[(i + 1) % colors.length], name));
     }
-    const resize = () => chart.applyOptions({ width: priceHost.current?.clientWidth ?? 600 });
-    const observer = new ResizeObserver(resize); observer.observe(priceHost.current);
-    chart.timeScale().fitContent();
-    return () => { observer.disconnect(); chart.remove(); };
-  }, [candles, indicator, output]);
 
-  useEffect(() => {
-    if (!oscillatorHost.current || !candles.length || !output) return;
-    const chart = createChart(oscillatorHost.current, {
-      width: oscillatorHost.current.clientWidth, height: 190,
-      layout: { background: { color: "#111923" }, textColor: "#aab7c5", attributionLogo: false },
-      grid: { vertLines: { color: "#202c38" }, horzLines: { color: "#202c38" } },
-      rightPriceScale: { borderColor: "#334150" }, timeScale: { borderColor: "#334150", timeVisible: true, secondsVisible: false }
-    });
     const lines = [{ name: labels[indicator], values: output.values }, ...Object.entries(output.series ?? {}).map(([name, values]) => ({ name, values }))];
-    lines.forEach((line, index) => {
-      const series = chart.addSeries(LineSeries, { color: colors[index % colors.length], lineWidth: 2, title: line.name, priceLineVisible: false });
+    const oscillatorSeries = lines.map((line, index) => {
+      const series = oscillatorChart.addSeries(LineSeries, { color: colors[index % colors.length], lineWidth: 2, title: line.name, priceLineVisible: false });
       series.setData(line.values.flatMap((v, i) => v === null ? [] : [{ time: candles[i].time as Time, value: v }]));
+      return { series, values: line.values };
     });
     if (indicator === "rsi" || indicator === "stochRsi" || indicator === "stochastic" || indicator === "mfi") {
-      [20, 80].forEach((value) => { const line = chart.addSeries(LineSeries, { color: "#657587", lineStyle: 2, lineWidth: 1, priceLineVisible: false, lastValueVisible: false }); line.setData(candles.map(c => ({ time: c.time as Time, value }))); });
+      [20, 80].forEach((value) => {
+        const line = oscillatorChart.addSeries(LineSeries, { color: "#657587", lineStyle: 2, lineWidth: 1, priceLineVisible: false, lastValueVisible: false });
+        line.setData(candles.map(c => ({ time: c.time as Time, value })));
+      });
     }
-    const resize = () => chart.applyOptions({ width: oscillatorHost.current?.clientWidth ?? 600 });
-    const observer = new ResizeObserver(resize); observer.observe(oscillatorHost.current);
-    chart.timeScale().fitContent();
-    return () => { observer.disconnect(); chart.remove(); };
+
+    // Both charts share one logical time range, so panning and zooming stay aligned.
+    let syncingRange = false;
+    const syncRange = (source: typeof priceChart, target: typeof oscillatorChart) => {
+      const range = source.timeScale().getVisibleLogicalRange();
+      if (!range || syncingRange) return;
+      syncingRange = true;
+      target.timeScale().setVisibleLogicalRange(range);
+      syncingRange = false;
+    };
+    const onPriceRange = () => syncRange(priceChart, oscillatorChart);
+    const onOscillatorRange = () => syncRange(oscillatorChart, priceChart);
+    priceChart.timeScale().subscribeVisibleLogicalRangeChange(onPriceRange);
+    oscillatorChart.timeScale().subscribeVisibleLogicalRangeChange(onOscillatorRange);
+
+    // Mirror the crosshair at the same candle/time in the other chart.
+    const timeToIndex = new Map(candles.map((c, i) => [c.time, i]));
+    const onPriceCrosshair = (param: { time?: Time; point?: { x: number; y: number } }) => {
+      if (!param.time) { oscillatorChart.clearCrosshairPosition(); return; }
+      const index = timeToIndex.get(Number(param.time));
+      if (index === undefined) return;
+      const value = oscillatorSeries[0]?.values[index];
+      if (value !== null && value !== undefined) oscillatorChart.setCrosshairPosition(value, param.time, oscillatorSeries[0].series);
+      else oscillatorChart.clearCrosshairPosition();
+    };
+    const onOscillatorCrosshair = (param: { time?: Time; point?: { x: number; y: number } }) => {
+      if (!param.time) { priceChart.clearCrosshairPosition(); return; }
+      const index = timeToIndex.get(Number(param.time));
+      if (index === undefined) return;
+      priceChart.setCrosshairPosition(candles[index].close, param.time, candleSeries);
+    };
+    priceChart.subscribeCrosshairMove(onPriceCrosshair);
+    oscillatorChart.subscribeCrosshairMove(onOscillatorCrosshair);
+
+    const resizePrice = () => priceChart.applyOptions({ width: priceHost.current?.clientWidth ?? 600 });
+    const resizeOscillator = () => oscillatorChart.applyOptions({ width: oscillatorHost.current?.clientWidth ?? 600 });
+    const priceObserver = new ResizeObserver(resizePrice);
+    const oscillatorObserver = new ResizeObserver(resizeOscillator);
+    priceObserver.observe(priceHost.current);
+    oscillatorObserver.observe(oscillatorHost.current);
+    priceChart.timeScale().fitContent();
+    oscillatorChart.timeScale().fitContent();
+    const initialRange = priceChart.timeScale().getVisibleLogicalRange();
+    if (initialRange) oscillatorChart.timeScale().setVisibleLogicalRange(initialRange);
+
+    return () => {
+      priceChart.timeScale().unsubscribeVisibleLogicalRangeChange(onPriceRange);
+      oscillatorChart.timeScale().unsubscribeVisibleLogicalRangeChange(onOscillatorRange);
+      priceChart.unsubscribeCrosshairMove(onPriceCrosshair);
+      oscillatorChart.unsubscribeCrosshairMove(onOscillatorCrosshair);
+      priceObserver.disconnect();
+      oscillatorObserver.disconnect();
+      priceChart.remove();
+      oscillatorChart.remove();
+    };
   }, [candles, indicator, output]);
 
   const latest = output?.values[output.values.length - 1] ?? null;
