@@ -42,7 +42,7 @@ function loadLabSettings() {
   try {
     const raw = window.localStorage.getItem(SETTINGS_KEY);
     if (!raw) return fallback;
-    const saved = JSON.parse(raw) as { market?: unknown; interval?: unknown; indicator?: unknown; parameters?: unknown };
+    const saved = JSON.parse(raw) as { market?: unknown; interval?: unknown; indicator?: unknown; parameters?: unknown; source?: unknown; smoothMethod?: unknown; smoothLength?: unknown; overbought?: unknown; oversold?: unknown; lineColor?: unknown; lineWidth?: unknown; showMain?: unknown; showSecondary?: unknown; visibleIntervals?: unknown };
     const market = saved.market === "BTCUSDT" || saved.market === "ETHUSDT" || saved.market === "SOLUSDT" ? saved.market : fallback.market;
     const interval = (intervalOptions.some(option => option.value === saved.interval) ? saved.interval : fallback.interval) as Interval;
     const indicator = isIndicatorId(saved.indicator) ? saved.indicator : fallback.indicator;
@@ -52,7 +52,7 @@ function loadLabSettings() {
       const value = rawParameters[key];
       if (typeof value === "number" && Number.isFinite(value)) parameters[key] = value;
     }
-    return { market, interval, indicator, parameters };
+    return { market, interval, indicator, parameters, source: sources.some(s=>s.value===saved.source)?saved.source as PriceSource:"close", smoothMethod:saved.smoothMethod==="EMA"?"EMA" as const:"SMA" as const, smoothLength:typeof saved.smoothLength==="number"?saved.smoothLength:14, overbought:typeof saved.overbought==="number"?saved.overbought:70, oversold:typeof saved.oversold==="number"?saved.oversold:30, lineColor:typeof saved.lineColor==="string"?saved.lineColor:"#e6ad45", lineWidth:typeof saved.lineWidth==="number"?saved.lineWidth:2, showMain:saved.showMain!==false, showSecondary:saved.showSecondary!==false, visibleIntervals:Array.isArray(saved.visibleIntervals)?saved.visibleIntervals.filter((v):v is Interval=>intervalOptions.some(o=>o.value===v)):intervalOptions.map(o=>o.value) };
   } catch {
     return fallback;
   }
@@ -64,16 +64,16 @@ export function IndicatorLab() {
   const [interval, setInterval] = useState<Interval>(initialSettings.interval);
   const [candles, setCandles] = useState<Candle[]>([]);
   const [settingsTab,setSettingsTab]=useState<SettingsTab>("inputs");
-  const [source,setSource]=useState<PriceSource>("close");
-  const [smoothMethod,setSmoothMethod]=useState<"SMA"|"EMA">("SMA");
-  const [smoothLength,setSmoothLength]=useState(14);
-  const [overbought,setOverbought]=useState(70);
-  const [oversold,setOversold]=useState(30);
-  const [lineColor,setLineColor]=useState("#e6ad45");
-  const [lineWidth,setLineWidth]=useState(2);
-  const [showMain,setShowMain]=useState(true);
-  const [showSecondary,setShowSecondary]=useState(true);
-  const [visibleIntervals,setVisibleIntervals]=useState<Interval[]>(intervalOptions.map(o=>o.value));
+  const [source,setSource]=useState<PriceSource>(initialSettings.source);
+  const [smoothMethod,setSmoothMethod]=useState<"SMA"|"EMA">(initialSettings.smoothMethod);
+  const [smoothLength,setSmoothLength]=useState(initialSettings.smoothLength);
+  const [overbought,setOverbought]=useState(initialSettings.overbought);
+  const [oversold,setOversold]=useState(initialSettings.oversold);
+  const [lineColor,setLineColor]=useState(initialSettings.lineColor);
+  const [lineWidth,setLineWidth]=useState(initialSettings.lineWidth);
+  const [showMain,setShowMain]=useState(initialSettings.showMain);
+  const [showSecondary,setShowSecondary]=useState(initialSettings.showSecondary);
+  const [visibleIntervals,setVisibleIntervals]=useState<Interval[]>(initialSettings.visibleIntervals);
   const [indicator, setIndicator] = useState<IndicatorId>(initialSettings.indicator);
   const [parameters, setParameters] = useState<IndicatorParameters>(initialSettings.parameters);
   const [drafts, setDrafts] = useState<Partial<Record<keyof IndicatorParameters, string>>>({});
@@ -240,15 +240,23 @@ export function IndicatorLab() {
     <p className="eyebrow">LEO V2 · MARKTANALYSE</p>
     <h2>Indikator-Labor</h2>
     <p className="muted">Echte Binance-Kerzen statt künstlicher Testwerte. Wähle Markt, Zeitintervall und Indikator und beobachte die Linien direkt im Chart.</p>
-    <div className="lab-toolbar">
+    {settingsTab==="inputs" && <div className="lab-toolbar">
       <label className="lab-field">Markt<select value={market} onChange={(e) => setMarket(e.target.value as Market)}><option value="SOLUSDT">SOL / USDT</option><option value="BTCUSDT">BTC / USDT</option><option value="ETHUSDT">ETH / USDT</option></select></label>
       <label className="lab-field">Zeitraum<select value={interval} onChange={(e) => setInterval(e.target.value as Interval)}>{intervalOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
       <label className="lab-field">Indikator<select value={indicator} onChange={(e) => { const id = e.target.value as IndicatorId; setIndicator(id); setParameters(defaults[id]); setDrafts({}); }}>{Object.entries(labels).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>
+      {indicator === "rsi" && <>
+        <label className="lab-field">Glättung<select value={smoothMethod} onChange={e=>setSmoothMethod(e.target.value as "SMA"|"EMA")}><option value="SMA">SMA</option><option value="EMA">EMA</option></select></label>
+        <label className="lab-field">Glättungslänge<input type="number" min="1" max="500" value={smoothLength} onChange={e=>setSmoothLength(Math.max(1,Math.min(500,Number(e.target.value)||1)))}/></label>
+      </>}
+      {["rsi","stochRsi","stochastic","mfi"].includes(indicator) && <>
+        <label className="lab-field">Überkauft<input type="number" min="1" max="100" value={overbought} onChange={e=>setOverbought(Math.max(1,Math.min(100,Number(e.target.value)||1)))}/></label>
+        <label className="lab-field">Überverkauft<input type="number" min="0" max="99" value={oversold} onChange={e=>setOversold(Math.max(0,Math.min(99,Number(e.target.value)||0)))}/></label>
+      </>}
       {indicator === "macd" ? <>{numericControl("fastPeriod", "Schnelle EMA")}{numericControl("slowPeriod", "Langsame EMA", 2)}{numericControl("signalPeriod", "Signal-EMA")}</> :
         indicator === "stochRsi" ? <>{numericControl("rsiPeriod", "RSI-Periode", 2)}{numericControl("stochasticPeriod", "Stochastic-Periode")}{numericControl("smoothK", "%K-Glättung")}{numericControl("smoothD", "%D-Glättung")}</> :
         indicator === "stochastic" ? <>{numericControl("period", "Stochastic-Periode")}{numericControl("fastPeriod", "%K-Glättung")}{numericControl("signalPeriod", "%D-Glättung")}</> :
         <>{numericControl("period", "Periode")}{indicator === "bollinger" && numericControl("standardDeviations", "Standardabweichung", 0, 5, 0.1)}</>}
-    </div>
+    </div>}
     <div className="lab-market-state">{loading ? "Lade echte Marktdaten von Binance …" : error ? error : `${candles.length} echte Kerzen · ${market.replace("USDT", " / USDT")} · ${interval}`}</div>
     {error ? <div className="lab-error">Marktdaten konnten nicht geladen werden. Bitte Verbindung prüfen oder später erneut versuchen.</div> : <>
       <div className="lab-chart-card"><div className="lab-chart-heading"><strong>{market.replace("USDT", " / USDT")}</strong><span>Kerzenchart {needsChartOverlay ? "· Indikator im Kurschart" : ""}</span></div><div className="lab-chart" ref={priceHost}/></div>
