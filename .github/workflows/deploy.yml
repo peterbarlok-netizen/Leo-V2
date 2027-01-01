@@ -29,7 +29,7 @@ jobs:
           const app = readFileSync("src/app/App.tsx", "utf8");
           const roadmap = readFileSync("docs/roadmap.md", "utf8");
           const appVersion = app.split('<span className="version">v')[1]?.split("</span>")[0];
-          const roadmapLine = roadmap.split("\\n").find((line) => line.startsWith("Aktuelle Version:"));
+          const roadmapLine = roadmap.split(String.fromCharCode(10)).find((line) => line.startsWith("Aktuelle Version:"));
           const roadmapVersion = roadmapLine?.split("**v")[1]?.split("**")[0];
           const expected = `v${packageVersion}`;
           if (appVersion !== packageVersion || roadmapVersion !== packageVersion) {
