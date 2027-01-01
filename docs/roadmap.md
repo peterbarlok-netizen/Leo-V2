@@ -13,7 +13,7 @@ LEO v2 verwendet ausschließlich reguläre Versionsnummern im Format **v2.Phase.
 - Beim Wechsel in eine neue Phase wird die dritte Zahl auf 1 zurückgesetzt.
 - Keine Alpha-, Beta- oder RC-Zusätze.
 
-Aktuelle Version: **v2.2.14** (Phase 2 – Indikator-Engine).
+Aktuelle Version: **v2.2.15** (Phase 2 – Indikator-Engine).
 
 ## Änderungsprotokoll
 
@@ -27,7 +27,7 @@ Aktuelle Version: **v2.2.14** (Phase 2 – Indikator-Engine).
 - **v2.2.14:** Zusätzliche Zeitintervalle, TradingView-inspirierte Eingaben-/Stil-/Sichtbarkeit-Reiter und erweiterte Indikatoreinstellungen ergänzt.
 
 - **v2.2.14:** Quelle-Auswahl unter Indikator-Auswahl verschoben; dynamische, detaillierte Erklärungen für alle 14 Indikatoren unterhalb der Charts ergänzt.
-- **v2.2.15:** Stil-Einstellungen im Indikator-Labor auf jede einzelne Indikatorlinie erweitert. Jede Linie besitzt eigene Farbe und Linienstärke; Einstellungen werden lokal gespeichert und in Kurs- sowie Oszillator-Chart angewendet.\n\n## Gesamtstatus
+- **v2.2.15:** Stil-Einstellungen im Indikator-Labor auf jede einzelne Indikatorlinie erweitert. Jede Linie besitzt eigene Farbe und Linienstärke; Einstellungen werden lokal gespeichert und in Kurs- sowie Oszillator-Chart angewendet.\n## Gesamtstatus
 
 | Bereich | Status | Ergebnis / nächster Schritt |
 |---|---|---|
