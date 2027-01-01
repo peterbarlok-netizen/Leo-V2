@@ -27,6 +27,19 @@ const sources: {value:PriceSource;label:string}[] = [
 const intervalOptions: { value: Interval; label: string; source: string; factor: number }[] = [
   { value: "1m", label: "1 Minute", source: "1m", factor: 1 }, { value: "5m", label: "5 Minuten", source: "5m", factor: 1 }, { value: "10m", label: "10 Minuten", source: "5m", factor: 2 }, { value: "15m", label: "15 Minuten", source: "15m", factor: 1 }, { value: "30m", label: "30 Minuten", source: "30m", factor: 1 }, { value: "45m", label: "45 Minuten", source: "15m", factor: 3 }, { value: "1h", label: "1 Stunde", source: "1h", factor: 1 }, { value: "2h", label: "2 Stunden", source: "2h", factor: 1 }, { value: "4h", label: "4 Stunden", source: "4h", factor: 1 }, { value: "1d", label: "1 Tag", source: "1d", factor: 1 }, { value: "1w", label: "1 Woche", source: "1w", factor: 1 }, { value: "1M", label: "1 Monat", source: "1M", factor: 1 }
 ];
+function smoothSeries(values: readonly (number | null)[], period: number, method: "SMA" | "EMA"): (number | null)[] {
+  const valid = values.flatMap((value, index) => value === null ? [] : [{ value, index }]);
+  const result: (number | null)[] = values.map(() => null);
+  if (method === "SMA") {
+    for (let i = period - 1; i < valid.length; i++) result[valid[i].index] = valid.slice(i-period+1,i+1).reduce((sum,item)=>sum+item.value,0)/period;
+  } else if (valid.length >= period) {
+    let ema = valid.slice(0,period).reduce((sum,item)=>sum+item.value,0)/period;
+    result[valid[period-1].index] = ema;
+    const alpha=2/(period+1);
+    for(let i=period;i<valid.length;i++){ema=valid[i].value*alpha+ema*(1-alpha);result[valid[i].index]=ema;}
+  }
+  return result;
+}
 function aggregateCandles(rows: Candle[], factor: number, intervalMinutes: number): Candle[] {
   if (factor === 1) return rows;
   const buckets = new Map<number, Candle[]>();
@@ -38,7 +51,7 @@ const isIndicatorId = (value: unknown): value is IndicatorId =>
   typeof value === "string" && Object.prototype.hasOwnProperty.call(defaults, value);
 
 function loadLabSettings() {
-  const fallback = { market: "SOLUSDT" as Market, interval: "1h" as Interval, indicator: "stochRsi" as IndicatorId, parameters: defaults.stochRsi };
+  const fallback = { market: "SOLUSDT" as Market, interval: "1h" as Interval, indicator: "stochRsi" as IndicatorId, parameters: defaults.stochRsi, source: "close" as PriceSource, smoothMethod: "SMA" as const, smoothLength: 14, overbought: 70, oversold: 30, lineColor: "#e6ad45", lineWidth: 2, showMain: true, showSecondary: true, visibleIntervals: intervalOptions.map(o=>o.value) };
   try {
     const raw = window.localStorage.getItem(SETTINGS_KEY);
     if (!raw) return fallback;
@@ -110,10 +123,12 @@ export function IndicatorLab() {
   const output = useMemo(() => {
     if (!candles.length) return null;
     const values = candles.map(c => source === "open" ? c.open : source === "high" ? c.high : source === "low" ? c.low : source === "volume" ? c.volume : source === "hl2" ? (c.high+c.low)/2 : source === "hlc3" ? (c.high+c.low+c.close)/3 : source === "ohlc4" ? (c.open+c.high+c.low+c.close)/4 : source === "hlcc4" ? (c.high+c.low+2*c.close)/4 : c.close);
-    return indicatorRegistry.calculate(indicator, values, parameters, {
+    const calculated = indicatorRegistry.calculate(indicator, values, parameters, {
       highs: candles.map((c) => c.high), lows: candles.map((c) => c.low), volumes: candles.map((c) => c.volume)
     });
-  }, [candles, indicator, parameters, source]);
+    if (indicator === "rsi") return { ...calculated, series: { ...calculated.series, [smoothMethod]: smoothSeries(calculated.values, smoothLength, smoothMethod) } };
+    return calculated;
+  }, [candles, indicator, parameters, source, smoothMethod, smoothLength]);
 
   useEffect(() => {
     if (!priceHost.current || !oscillatorHost.current || !candles.length || !output) return;
