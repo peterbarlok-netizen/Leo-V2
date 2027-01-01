@@ -71,7 +71,7 @@ jobs:
           curl --fail --silent --show-error --location --retry 12 --retry-all-errors --retry-delay 5 "${PAGE_URL}?deploy_check=${GITHUB_SHA}" -o /tmp/leo-index.html
           grep -q '<div id="root"></div>' /tmp/leo-index.html
 
-          ASSET_PATH="$(grep -oE 'src="[^"]+\\.js"' /tmp/leo-index.html | head -n 1 | cut -d '"' -f 2)"
+          ASSET_PATH="$(grep -o 'src="[^"]*js"' /tmp/leo-index.html | head -n 1 | cut -d '"' -f 2)"
           test -n "${ASSET_PATH}"
           ASSET_URL="$(node -e 'console.log(new URL(process.argv[1], process.argv[2]).href)' "${ASSET_PATH}" "${PAGE_URL}")"
           curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 3 "${ASSET_URL}?deploy_check=${GITHUB_SHA}" -o /tmp/leo-app.js
