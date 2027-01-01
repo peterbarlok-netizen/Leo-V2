@@ -19,18 +19,47 @@ const defaults: Record<IndicatorId, IndicatorParameters> = {
   stochastic: { period: 14, fastPeriod: 3, signalPeriod: 3 }, mfi: { period: 14 }, roc: { period: 12 }
 };
 const colors = ["#e6ad45", "#48b7e8", "#c18af2", "#65c995"];
+const SETTINGS_KEY = "leo-v2.indicator-lab.settings";
+const isIndicatorId = (value: unknown): value is IndicatorId =>
+  typeof value === "string" && Object.prototype.hasOwnProperty.call(defaults, value);
+
+function loadLabSettings() {
+  const fallback = { market: "SOLUSDT" as Market, interval: "1h" as Interval, indicator: "stochRsi" as IndicatorId, parameters: defaults.stochRsi };
+  try {
+    const raw = window.localStorage.getItem(SETTINGS_KEY);
+    if (!raw) return fallback;
+    const saved = JSON.parse(raw) as { market?: unknown; interval?: unknown; indicator?: unknown; parameters?: unknown };
+    const market = saved.market === "BTCUSDT" || saved.market === "ETHUSDT" || saved.market === "SOLUSDT" ? saved.market : fallback.market;
+    const interval = saved.interval === "15m" || saved.interval === "1h" || saved.interval === "4h" || saved.interval === "1d" ? saved.interval : fallback.interval;
+    const indicator = isIndicatorId(saved.indicator) ? saved.indicator : fallback.indicator;
+    const rawParameters = saved.parameters && typeof saved.parameters === "object" ? saved.parameters as Record<string, unknown> : {};
+    const parameters = { ...defaults[indicator] };
+    for (const key of Object.keys(parameters) as (keyof IndicatorParameters)[]) {
+      const value = rawParameters[key];
+      if (typeof value === "number" && Number.isFinite(value)) parameters[key] = value;
+    }
+    return { market, interval, indicator, parameters };
+  } catch {
+    return fallback;
+  }
+}
 
 export function IndicatorLab() {
-  const [market, setMarket] = useState<Market>("SOLUSDT");
-  const [interval, setInterval] = useState<Interval>("1h");
+  const [initialSettings] = useState(loadLabSettings);
+  const [market, setMarket] = useState<Market>(initialSettings.market);
+  const [interval, setInterval] = useState<Interval>(initialSettings.interval);
   const [candles, setCandles] = useState<Candle[]>([]);
-  const [indicator, setIndicator] = useState<IndicatorId>("stochRsi");
-  const [parameters, setParameters] = useState<IndicatorParameters>(defaults.stochRsi);
+  const [indicator, setIndicator] = useState<IndicatorId>(initialSettings.indicator);
+  const [parameters, setParameters] = useState<IndicatorParameters>(initialSettings.parameters);
   const [drafts, setDrafts] = useState<Partial<Record<keyof IndicatorParameters, string>>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const priceHost = useRef<HTMLDivElement>(null);
   const oscillatorHost = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    window.localStorage.setItem(SETTINGS_KEY, JSON.stringify({ market, interval, indicator, parameters }));
+  }, [market, interval, indicator, parameters]);
 
   useEffect(() => {
     let active = true;
