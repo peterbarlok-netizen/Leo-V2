@@ -17,17 +17,16 @@ Aktuelle Version: **v2.2.13** (Phase 2 – Indikator-Engine).
 
 ## Änderungsprotokoll
 
-- **v2.2.7:** Zahlenfelder im Indikator-Labor behalten während der Eingabe ihren Textzustand und übernehmen Werte erst beim Verlassen des Feldes. Dadurch werden mehrstellige und Dezimalwerte nicht mehr während des Tippens abgeschnitten.
+- **v2.2.7:** Eingabefelder im Indikator-Labor behalten ihren Textzustand während der Eingabe.
+- **v2.2.8:** Indikator-Katalog auf 14 erweitert, inklusive Stochastic RSI, ADX/DMI, VWAP, OBV, Stochastic, MFI und ROC.
+- **v2.2.8:** Indikator-Labor mit echten Binance-Kerzen, Markt- und Zeitintervallwahl sowie grafischen Indikatorlinien ergänzt.
+- **v2.2.9:** Kurs- und Indikator-Chart synchronisieren Zeitbereich, Zoom, Verschieben und Fadenkreuz.
+- **v2.2.10:** Deployment-Prüfung der veröffentlichten Startseite ergänzt und `.nojekyll` ausgeliefert.
+- **v2.2.11:** SPA-Fallback für direkte Aufrufe von React-Unterseiten ergänzt.
+- **v2.2.12:** Markt, Zeitraum, Indikator und Parameter werden im Indikator-Labor lokal gespeichert und nach dem Neuladen wiederhergestellt.
+- **v2.2.13:** Zusätzliche Zeitintervalle, TradingView-inspirierte Eingaben-/Stil-/Sichtbarkeit-Reiter und erweiterte Indikatoreinstellungen ergänzt.
 
-## Änderungsprotokoll
-
-- **v2.2.8:** Indikator-Katalog auf 14 erweitert: Stochastic RSI, ADX/DMI, VWAP, OBV, Stochastic, MFI und ROC. Mehrlinien-Indikatoren liefern ihre Zusatzreihen über dieselbe zentrale Engine.
-
-## Änderungsprotokoll
-
-- **v2.2.8:** Das Indikator-Labor zeigt echte Binance-Spot-Kerzen für SOL, BTC und ETH in 15m, 1h, 4h und 1d. Indikatorlinien werden grafisch im Kurschart bzw. in einem eigenen Oszillator-Chart dargestellt; Parameter sind direkt anpassbar.
-
-- **v2.2.9:** Kurschart und Indikator-Chart teilen sichtbaren Zeitbereich, horizontales Verschieben und Zoom; das Fadenkreuz wird zeitgleich im jeweils anderen Chart angezeigt.\n\n- **v2.2.10:** Deployment-Prüfung ergänzt: Nach dem Pages-Deploy wird die veröffentlichte Startseite automatisch per HTTP geprüft. Außerdem wird `.nojekyll` mit ausgeliefert, damit GitHub Pages Build-Dateien nicht durch Jekyll verarbeitet.\n\n- **v2.2.11:** GitHub-Pages-SPA-Fallback ergänzt und direkter Aufruf aller vorhandenen Unterseiten wird im Deployment geprüft.\n- **v2.2.12:** Das Indikator-Labor speichert Markt, Zeitraum, ausgewählten Indikator und dessen Parameter lokal und stellt sie nach einem Neuladen wieder her. Ein E2E-Test prüft die Wiederherstellung.\n\n- **v2.2.13:** Indikator-Labor um 1m, 5m, 10m, 15m, 30m, 45m, 1h, 2h, 4h, 1d, 1w und 1M erweitert; 10m/45m werden aus Binance-Kerzen aggregiert.\n\n- **v2.2.13:** Indikator-Labor erhält TradingView-inspirierte Eingaben-, Stil- und Sichtbarkeit-Reiter, wählbare Preisquelle, RSI-Glättung, Überkauft-/Überverkauft-Schwellen sowie Linien- und Sichtbarkeitsoptionen. Einstellungen werden lokal gespeichert.\n\n## Gesamtstatus
+## Gesamtstatus
 
 | Bereich | Status | Ergebnis / nächster Schritt |
 |---|---|---|

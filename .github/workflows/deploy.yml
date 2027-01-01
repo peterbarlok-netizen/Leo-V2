@@ -21,6 +21,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Verify version consistency
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync } from "node:fs";
+          const packageVersion = JSON.parse(readFileSync("package.json", "utf8")).version;
+          const app = readFileSync("src/app/App.tsx", "utf8");
+          const roadmap = readFileSync("docs/roadmap.md", "utf8");
+          const appVersion = app.match(/<span className="version">v([^<]+)<\\/span>/)?.[1];
+          const roadmapVersion = roadmap.match(/Aktuelle Version:\\s*\\*\\*v([^*]+)\\*\\*/)?.[1];
+          const expected = `v${packageVersion}`;
+          if (appVersion !== packageVersion || roadmapVersion !== packageVersion) {
+            console.error({ expected, appVersion, roadmapVersion });
+            process.exit(1);
+          }
+          console.log(`All version sources agree: ${expected}`);
+          NODE
       - run: npm install
       - run: npm run typecheck && npm test
       - name: Install Playwright browser
@@ -28,6 +44,13 @@ jobs:
       - name: Run browser tests
         run: npm run test:e2e
       - run: npm run build
+      - name: Stamp service-worker cache and verify build version
+        run: |
+          APP_VERSION="$(node -p "require('./package.json').version")"
+          sed -i "s/__LEO_BUILD_VERSION__/${APP_VERSION}/g" dist/sw.js
+          grep -Fq "leo-v2-shell-${APP_VERSION}" dist/sw.js
+          grep -R -Fq "v${APP_VERSION}" dist/assets --include='*.js'
+          echo "Build contains v${APP_VERSION}; service-worker cache is versioned."
       - name: Add SPA fallback for direct routes
         run: cp dist/index.html dist/404.html
       - uses: actions/configure-pages@v5
@@ -41,13 +64,30 @@ jobs:
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
-          echo "Checking GitHub Pages at $PAGE_URL"
-          curl --fail --silent --show-error --location --retry 12 --retry-all-errors --retry-delay 5 "$PAGE_URL" -o /tmp/leo-index.html
+          APP_VERSION="$(node -p "require('./package.json').version")"
+          APP_DISPLAY_VERSION="v${APP_VERSION}"
+          echo "Checking published LEO ${APP_DISPLAY_VERSION} at ${PAGE_URL}"
+          curl --fail --silent --show-error --location --retry 12 --retry-all-errors --retry-delay 5 "${PAGE_URL}?deploy_check=${GITHUB_SHA}" -o /tmp/leo-index.html
           grep -q '<div id="root"></div>' /tmp/leo-index.html
-          echo "GitHub Pages returned the LEO app shell successfully."
+
+          ASSET_PATH="$(grep -oE 'src="[^"]+\\.js"' /tmp/leo-index.html | head -n 1 | cut -d '"' -f 2)"
+          test -n "${ASSET_PATH}"
+          ASSET_URL="$(node -e 'console.log(new URL(process.argv[1], process.argv[2]).href)' "${ASSET_PATH}" "${PAGE_URL}")"
+          curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 3 "${ASSET_URL}?deploy_check=${GITHUB_SHA}" -o /tmp/leo-app.js
+          grep -Fq "${APP_DISPLAY_VERSION}" /tmp/leo-app.js
+          echo "Published JavaScript contains ${APP_DISPLAY_VERSION}."
+
+          curl --fail --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 3 "${PAGE_URL}sw.js?deploy_check=${GITHUB_SHA}" -o /tmp/leo-sw.js
+          grep -Fq "leo-v2-shell-${APP_VERSION}" /tmp/leo-sw.js
+          echo "Published service worker has the matching cache version."
+
           for route in analysis indicators strategy-builder strategy-library backtest depots settings; do
-            echo "Checking direct route: /$route"
-            curl --fail --silent --show-error --location --retry 12 --retry-all-errors --retry-delay 5 "${PAGE_URL}$route" -o "/tmp/leo-$route.html"
-            grep -q '<div id="root"></div>' "/tmp/leo-$route.html"
+            echo "Checking direct route: /${route}"
+            STATUS="$(curl --silent --show-error --location --retry 5 --retry-all-errors --retry-delay 3 --output "/tmp/leo-${route}.html" --write-out "%{http_code}" "${PAGE_URL}${route}?deploy_check=${GITHUB_SHA}")"
+            case "${STATUS}" in
+              200|404) ;;
+              *) echo "Unexpected HTTP status ${STATUS} for /${route}"; exit 1 ;;
+            esac
+            grep -q '<div id="root"></div>' "/tmp/leo-${route}.html"
           done
-          echo "All known LEO subroutes return the app shell successfully."
+          echo "All subroutes return the LEO app shell."

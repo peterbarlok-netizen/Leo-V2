@@ -10,7 +10,7 @@ test("restores the selected indicator and its parameters after reload",async({pa
   await expect(indicator).toHaveValue("rsi");
   await expect(period).toHaveValue("21");
   await page.reload();
-  await expect(page.getByLabel("Indikator")).toHaveValue("rsi");
+  await expect(page.locator(".lab-field").filter({hasText:"Indikator"}).locator("select")).toHaveValue("rsi");
   await expect(page.getByLabel("Periode")).toHaveValue("21");
 });
 
