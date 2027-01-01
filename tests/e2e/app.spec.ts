@@ -23,3 +23,14 @@ test("offers all requested chart intervals and keeps the selected one after relo
   await expect(page.getByLabel("Zeitraum")).toHaveValue("45m");
   await expect(page.getByLabel("Zeitraum").locator('option[value="1M"]')).toHaveText("1 Monat");
 });
+
+test("shows TradingView-style indicator settings",async({page})=>{
+  await page.goto("/indicators");
+  await expect(page.getByRole("tab",{name:"Eingaben"})).toBeVisible();
+  await expect(page.getByLabel("Quelle")).toBeVisible();
+  await page.getByRole("tab",{name:"Stil"}).click();
+  await expect(page.getByLabel("Linienfarbe")).toBeVisible();
+  await expect(page.getByLabel("Linienstärke")).toBeVisible();
+  await page.getByRole("tab",{name:"Sichtbarkeit"}).click();
+  await expect(page.getByText("Zeiträume, in denen der Indikator sichtbar sein soll.")).toBeVisible();
+});
