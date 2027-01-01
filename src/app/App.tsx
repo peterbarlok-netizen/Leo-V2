@@ -4,7 +4,7 @@ import { IndicatorLab } from "../features/indicators/IndicatorLab";
 const sections = [
   { to: "/", label: "Dashboard" },
   { to: "/analysis", label: "Analyse" },
-  { to: "/indicators", label: "Indikator-Test" },
+  { to: "/indicators", label: "Indikator-Labor" },
   { to: "/strategy-builder", label: "Strategie-Builder" },
   { to: "/strategy-library", label: "Strategiebibliothek" },
   { to: "/backtest", label: "Backtest" },
