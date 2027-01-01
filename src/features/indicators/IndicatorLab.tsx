@@ -4,7 +4,7 @@ import { indicatorRegistry } from "../../core/indicators/registry";
 import type { IndicatorId, IndicatorParameters } from "../../core/indicators/types";
 
 type Candle = { time: number; open: number; high: number; low: number; close: number; volume: number };
-type Interval = "15m" | "1h" | "4h" | "1d";
+type Interval = "1m" | "5m" | "10m" | "15m" | "30m" | "45m" | "1h" | "2h" | "4h" | "1d" | "1w" | "1M";
 type Market = "SOLUSDT" | "BTCUSDT" | "ETHUSDT";
 const labels: Record<IndicatorId, string> = {
   sma: "SMA", ema: "EMA", rsi: "RSI", macd: "MACD", atr: "ATR", bollinger: "Bollinger Bands",
@@ -20,6 +20,16 @@ const defaults: Record<IndicatorId, IndicatorParameters> = {
 };
 const colors = ["#e6ad45", "#48b7e8", "#c18af2", "#65c995"];
 const SETTINGS_KEY = "leo-v2.indicator-lab.settings";
+const intervalOptions: { value: Interval; label: string; source: string; factor: number }[] = [
+  { value: "1m", label: "1 Minute", source: "1m", factor: 1 }, { value: "5m", label: "5 Minuten", source: "5m", factor: 1 }, { value: "10m", label: "10 Minuten", source: "5m", factor: 2 }, { value: "15m", label: "15 Minuten", source: "15m", factor: 1 }, { value: "30m", label: "30 Minuten", source: "30m", factor: 1 }, { value: "45m", label: "45 Minuten", source: "15m", factor: 3 }, { value: "1h", label: "1 Stunde", source: "1h", factor: 1 }, { value: "2h", label: "2 Stunden", source: "2h", factor: 1 }, { value: "4h", label: "4 Stunden", source: "4h", factor: 1 }, { value: "1d", label: "1 Tag", source: "1d", factor: 1 }, { value: "1w", label: "1 Woche", source: "1w", factor: 1 }, { value: "1M", label: "1 Monat", source: "1M", factor: 1 }
+];
+function aggregateCandles(rows: Candle[], factor: number, intervalMinutes: number): Candle[] {
+  if (factor === 1) return rows;
+  const buckets = new Map<number, Candle[]>();
+  for (const candle of rows) { const bucket = Math.floor(candle.time / (intervalMinutes * 60)) * intervalMinutes * 60; const group = buckets.get(bucket) ?? []; group.push(candle); buckets.set(bucket, group); }
+  return [...buckets.entries()].sort((a,b) => a[0]-b[0]).flatMap(([time,group]) => group.length !== factor ? [] : [{time,open:group[0].open,high:Math.max(...group.map(x=>x.high)),low:Math.min(...group.map(x=>x.low)),close:group[group.length-1].close,volume:group.reduce((sum,x)=>sum+x.volume,0)}]);
+}
+
 const isIndicatorId = (value: unknown): value is IndicatorId =>
   typeof value === "string" && Object.prototype.hasOwnProperty.call(defaults, value);
 
@@ -30,7 +40,7 @@ function loadLabSettings() {
     if (!raw) return fallback;
     const saved = JSON.parse(raw) as { market?: unknown; interval?: unknown; indicator?: unknown; parameters?: unknown };
     const market = saved.market === "BTCUSDT" || saved.market === "ETHUSDT" || saved.market === "SOLUSDT" ? saved.market : fallback.market;
-    const interval = saved.interval === "15m" || saved.interval === "1h" || saved.interval === "4h" || saved.interval === "1d" ? saved.interval : fallback.interval;
+    const interval = (intervalOptions.some(option => option.value === saved.interval) ? saved.interval : fallback.interval) as Interval;
     const indicator = isIndicatorId(saved.indicator) ? saved.indicator : fallback.indicator;
     const rawParameters = saved.parameters && typeof saved.parameters === "object" ? saved.parameters as Record<string, unknown> : {};
     const parameters = { ...defaults[indicator] };
@@ -64,7 +74,9 @@ export function IndicatorLab() {
   useEffect(() => {
     let active = true;
     setLoading(true); setError("");
-    fetch(`https://api.binance.com/api/v3/klines?symbol=${market}&interval=${interval}&limit=180`)
+    const selected = intervalOptions.find(option => option.value === interval)!;
+    const limit = 180 * selected.factor;
+    fetch("https://api.binance.com/api/v3/klines?symbol=" + market + "&interval=" + selected.source + "&limit=" + limit)
       .then((response) => { if (!response.ok) throw new Error(`Binance antwortet mit HTTP ${response.status}`); return response.json(); })
       .then((rows: unknown[]) => {
         if (!Array.isArray(rows)) throw new Error("Unerwartetes Datenformat von Binance.");
@@ -72,7 +84,8 @@ export function IndicatorLab() {
           const values = row as (string | number)[];
           return { time: Math.floor(Number(values[0]) / 1000), open: Number(values[1]), high: Number(values[2]), low: Number(values[3]), close: Number(values[4]), volume: Number(values[5]) };
         });
-        if (active) setCandles(parsed);
+        const minutes = interval === "10m" ? 10 : 45;
+        if (active) setCandles(aggregateCandles(parsed, selected.factor, minutes));
       })
       .catch((reason: unknown) => { if (active) setError(reason instanceof Error ? reason.message : "Marktdaten konnten nicht geladen werden."); })
       .finally(() => { if (active) setLoading(false); });
@@ -213,7 +226,7 @@ export function IndicatorLab() {
     <p className="muted">Echte Binance-Kerzen statt künstlicher Testwerte. Wähle Markt, Zeitintervall und Indikator und beobachte die Linien direkt im Chart.</p>
     <div className="lab-toolbar">
       <label className="lab-field">Markt<select value={market} onChange={(e) => setMarket(e.target.value as Market)}><option value="SOLUSDT">SOL / USDT</option><option value="BTCUSDT">BTC / USDT</option><option value="ETHUSDT">ETH / USDT</option></select></label>
-      <label className="lab-field">Zeitraum<select value={interval} onChange={(e) => setInterval(e.target.value as Interval)}><option value="15m">15 Minuten</option><option value="1h">1 Stunde</option><option value="4h">4 Stunden</option><option value="1d">1 Tag</option></select></label>
+      <label className="lab-field">Zeitraum<select value={interval} onChange={(e) => setInterval(e.target.value as Interval)}>{intervalOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
       <label className="lab-field">Indikator<select value={indicator} onChange={(e) => { const id = e.target.value as IndicatorId; setIndicator(id); setParameters(defaults[id]); setDrafts({}); }}>{Object.entries(labels).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>
       {indicator === "macd" ? <>{numericControl("fastPeriod", "Schnelle EMA")}{numericControl("slowPeriod", "Langsame EMA", 2)}{numericControl("signalPeriod", "Signal-EMA")}</> :
         indicator === "stochRsi" ? <>{numericControl("rsiPeriod", "RSI-Periode", 2)}{numericControl("stochasticPeriod", "Stochastic-Periode")}{numericControl("smoothK", "%K-Glättung")}{numericControl("smoothD", "%D-Glättung")}</> :
