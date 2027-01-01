@@ -86,7 +86,7 @@ export function IndicatorLab() {
   const [oversold,setOversold]=useState(initialSettings.oversold);
   const [lineColor,setLineColor]=useState(initialSettings.lineColor);
   const [lineWidth,setLineWidth]=useState(initialSettings.lineWidth);
-  const [lineStyles,setLineStyles]=useState<Record<string,LineStyle>>(initialSettings.lineStyles);
+  const [lineStyles,setLineStyles]=useState<Record<string,LineStyle>>(initialSettings.lineStyles as Record<string,LineStyle>);
   const [showMain,setShowMain]=useState(initialSettings.showMain);
   const [showSecondary,setShowSecondary]=useState(initialSettings.showSecondary);
   const [visibleIntervals,setVisibleIntervals]=useState<Interval[]>(initialSettings.visibleIntervals);
