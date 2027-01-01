@@ -13,3 +13,13 @@ test("restores the selected indicator and its parameters after reload",async({pa
   await expect(page.getByLabel("Indikator")).toHaveValue("rsi");
   await expect(page.getByLabel("Periode")).toHaveValue("21");
 });
+
+test("offers all requested chart intervals and keeps the selected one after reload",async({page})=>{
+  await page.goto("/indicators");
+  const timeframe=page.getByLabel("Zeitraum");
+  await expect(timeframe.locator("option")).toHaveCount(12);
+  await timeframe.selectOption("45m");
+  await page.reload();
+  await expect(page.getByLabel("Zeitraum")).toHaveValue("45m");
+  await expect(page.getByLabel("Zeitraum").locator('option[value="1M"]')).toHaveText("1 Monat");
+});
