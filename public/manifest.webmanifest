@@ -1,1 +1,11 @@
-{"name":"LEO v2","short_name":"LEO v2","start_url":"/Leo-V2/","scope":"/Leo-V2/","display":"standalone","background_color":"#0c1118","theme_color":"#10151d","description":"LEO v2 Trading Strategy Research"}
+{
+  "name": "LEO – Dein KI-Trading-Assistent",
+  "short_name": "LEO",
+  "description": "LEO v2 – Strategieanalyse, Indikatoren und Backtesting.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#10151d",
+  "theme_color": "#10151d",
+  "orientation": "portrait"
+}
