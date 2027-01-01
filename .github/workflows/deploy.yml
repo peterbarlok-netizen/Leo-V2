@@ -23,6 +23,10 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm run typecheck && npm test
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+      - name: Run browser tests
+        run: npm run test:e2e
       - run: npm run build
       - name: Add SPA fallback for direct routes
         run: cp dist/index.html dist/404.html
