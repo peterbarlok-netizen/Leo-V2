@@ -13,7 +13,7 @@ LEO v2 verwendet ausschließlich reguläre Versionsnummern im Format **v2.Phase.
 - Beim Wechsel in eine neue Phase wird die dritte Zahl auf 1 zurückgesetzt.
 - Keine Alpha-, Beta- oder RC-Zusätze.
 
-Aktuelle Version: **v2.2.8** (Phase 2 – Indikator-Engine).
+Aktuelle Version: **v2.2.9** (Phase 2 – Indikator-Engine).
 
 ## Änderungsprotokoll
 
@@ -27,7 +27,7 @@ Aktuelle Version: **v2.2.8** (Phase 2 – Indikator-Engine).
 
 - **v2.2.8:** Das Indikator-Labor zeigt echte Binance-Spot-Kerzen für SOL, BTC und ETH in 15m, 1h, 4h und 1d. Indikatorlinien werden grafisch im Kurschart bzw. in einem eigenen Oszillator-Chart dargestellt; Parameter sind direkt anpassbar.
 
-## Gesamtstatus
+- **v2.2.9:** Kurschart und Indikator-Chart teilen sichtbaren Zeitbereich, horizontales Verschieben und Zoom; das Fadenkreuz wird zeitgleich im jeweils anderen Chart angezeigt.\n\n## Gesamtstatus
 
 | Bereich | Status | Ergebnis / nächster Schritt |
 |---|---|---|
